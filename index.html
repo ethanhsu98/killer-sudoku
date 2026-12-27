@@ -395,6 +395,11 @@
       width: 100%;
       height: 100%;
       z-index: 1;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .cell {
@@ -406,9 +411,11 @@
       border-right: 1px solid var(--border-inner);
       border-bottom: 1px solid var(--border-inner);
       background-color: var(--cell-base);
-      transition: background-color 0.08s ease;
-      -webkit-touch-callout: none;
       touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .cell.no-right { border-right: none; }
@@ -421,7 +428,6 @@
       pointer-events: none;
       z-index: 1;
       background: transparent;
-      transition: background-color 0.08s ease;
     }
 
     .cell.is-peer::before { background: var(--peer-overlay); }
@@ -429,15 +435,18 @@
     .cell.is-warn::before { background: var(--warn-overlay); }
     .cell.is-error::before { background: var(--error-overlay); }
 
-    .cell.is-selected::after {
+    .cell::after {
       content: "";
       position: absolute;
-      inset: 1.5px;
-      border-radius: 5px;
-      border: 2.8px solid var(--select-ring);
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 0 1px var(--select-glow);
+      inset: 0;
+      border-radius: 4px;
       pointer-events: none;
       z-index: 5;
+      box-shadow: none;
+    }
+
+    .cell.is-selected::after {
+      box-shadow: inset 0 0 0 3px var(--select-ring), inset 0 0 0 4px rgba(255, 255, 255, 0.35);
     }
 
     .cell-value {
@@ -446,6 +455,7 @@
       font-size: clamp(18px, 5.8vw, 34px);
       font-size: clamp(16px, 6.2cqi, 42px);
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
       line-height: 1;
       color: var(--digit-color);
       pointer-events: none;
@@ -454,7 +464,6 @@
 
     .cell-value.error {
       color: var(--digit-error);
-      font-weight: 700;
     }
 
     .cell-notes {
@@ -474,13 +483,20 @@
       font-size: clamp(7px, 2.05vw, 12px);
       font-size: clamp(6.5px, 2.15cqi, 14px);
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
       color: var(--note-color);
       line-height: 1;
+      border-radius: 3px;
     }
 
     .note-digit.match {
       color: var(--note-match);
-      font-weight: 800;
+      background: var(--accent-soft);
+    }
+
+    .cell-value[hidden],
+    .cell-notes[hidden] {
+      display: none;
     }
 
     .cage-svg {
@@ -540,12 +556,13 @@
     .cell.unit-pulse::before { animation: unitPulse 0.72s ease-out forwards; }
 
     /* =========================================================
-     * 6. METADATA ROW (ID + FAST INPUT)
+     * 6. METADATA ROW (ID + HINT)
      * ========================================================= */
     .meta-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin: 10px 2px 0;
       font-size: 12.5px;
       color: var(--text-muted);
@@ -556,20 +573,84 @@
       font-weight: 600;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
-      padding: 3px 6px;
-      border-radius: 7px;
+      padding: 4px 8px;
+      border-radius: 8px;
       transition: background-color 0.14s ease, color 0.14s ease;
     }
 
     .id-btn:hover { background: var(--bg-surface); color: var(--text-main); }
 
-    .fast-toggle {
-      display: flex;
+    .hint-btn {
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 600;
+      gap: 6px;
+      height: 34px;
+      padding: 0 8px 0 11px;
+      border-radius: 9999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease, box-shadow 0.14s ease, opacity 0.15s ease;
+    }
+
+    [data-theme="dark"] .hint-btn {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    }
+
+    .hint-btn:hover {
+      background: #fde68a;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.28);
+    }
+
+    [data-theme="dark"] .hint-btn:hover {
+      background: rgba(245, 158, 11, 0.28);
+    }
+
+    .hint-btn:active {
+      opacity: 0.85;
+    }
+
+    .hint-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: #d97706;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-theme="dark"] .hint-badge {
+      background: #f59e0b;
+      color: #111827;
+    }
+
+    .hint-btn.empty {
+      opacity: 0.45;
+      background: var(--bg-surface);
       color: var(--text-muted);
+      border-color: var(--border-ui);
+      box-shadow: none;
+    }
+
+    .hint-btn.empty .hint-badge {
+      background: var(--text-muted);
+      color: #ffffff;
     }
 
     .switch-track {
@@ -1128,26 +1209,18 @@
 
       <!-- Controls Panel (stacks below board in portrait, sits beside board in landscape) -->
       <div class="controls-panel">
-        <!-- Under-Board Bar: ID + Hint + Fast Input -->
+        <!-- Under-Board Bar: ID + Hint -->
         <div class="meta-row">
           <button id="btn-puzzle-id" class="id-btn" title="Copy or jump to Puzzle ID">
             <span id="puzzle-id-text">ID: 482913</span>
           </button>
 
-          <button id="btn-hint" class="hint-pill" aria-label="Use Hint">
-            <span aria-hidden="true">💡</span>
-            <span id="hint-count-text">3 / 3</span>
-          </button>
-
-          <button id="btn-fast-input" class="fast-toggle" aria-label="Toggle Fast Input">
-            <span id="lbl-fast">Fast Input</span>
-            <div id="fast-switch" class="switch-track">
-              <div class="switch-thumb">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="#64748b" id="fast-icon">
-                  <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
-                </svg>
-              </div>
-            </div>
+          <button id="btn-hint" class="hint-btn" aria-label="Use Hint">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M9 21h6v-1.5H9V21Zm3-19a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2Zm2.85 11.1-.85.6V16h-4v-2.3l-.85-.6A5 5 0 1 1 14.85 13.1Z" />
+            </svg>
+            <span id="lbl-hint">Hint</span>
+            <span id="hint-count-text" class="hint-badge">3/3</span>
           </button>
         </div>
 
@@ -2192,7 +2265,8 @@
         document.documentElement.lang = state.lang === "zh-TW" ? "zh-Hant" : "en";
         document.title = L.title;
         document.getElementById("btn-lang").textContent = state.lang === "en" ? "EN | 繁中" : "繁中 | EN";
-        document.getElementById("lbl-fast").textContent = L.fastInput;
+        const hintLbl = document.getElementById("lbl-hint");
+        if (hintLbl) hintLbl.textContent = L.hintLabel;
         document.getElementById("lbl-undo").textContent = L.undo;
         document.getElementById("lbl-erase").textContent = L.erase;
         document.getElementById("lbl-notes").textContent = L.notes;
@@ -2217,18 +2291,51 @@
       /* =========================================================
        * 8. BOARD & EXACT SVG INSET (d=7) DASHED CAGE RENDERER
        * ========================================================= */
+      let cellNodes = [];
+      let lastRenderedPuzzleId = null;
+      let lastRenderedTheme = null;
+
       function buildBoardDOM() {
         const gridEl = document.getElementById("board-grid");
         gridEl.innerHTML = "";
+        cellNodes = [];
         for (let i = 0; i < 81; i++) {
           const r = Math.floor(i / 9), c = i % 9;
           const cell = document.createElement("div");
           cell.className = "cell";
+          cell.dataset.idx = i;
           if (c === 8) cell.classList.add("no-right");
           if (r === 8) cell.classList.add("no-bottom");
-          cell.addEventListener("click", () => handleCellTap(i));
+
+          const valEl = document.createElement("span");
+          valEl.className = "cell-value";
+          valEl.hidden = true;
+
+          const notesEl = document.createElement("div");
+          notesEl.className = "cell-notes";
+          notesEl.hidden = true;
+          const noteDigits = [];
+          for (let d = 1; d <= 9; d++) {
+            const nd = document.createElement("span");
+            nd.className = "note-digit";
+            notesEl.appendChild(nd);
+            noteDigits.push(nd);
+          }
+
+          cell.appendChild(valEl);
+          cell.appendChild(notesEl);
           gridEl.appendChild(cell);
+          cellNodes.push({ el: cell, valEl, notesEl, noteDigits });
         }
+
+        // Single unified pointer handler on grid (avoids touchstart/mousedown/click double-fire and Apple Pencil flicker)
+        gridEl.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.button !== 0) return;
+          const cell = e.target.closest(".cell");
+          if (!cell) return;
+          const idx = parseInt(cell.dataset.idx, 10);
+          if (!Number.isNaN(idx)) handleCellTap(idx);
+        });
       }
 
       function getCageWarningSet() {
@@ -2341,48 +2448,80 @@
           labels.join("");
       }
 
-      function renderBoard() {
-        if (!state.puzzle) return;
-        const cells = document.getElementById("board-grid").children;
+      function updateSelectionClasses() {
+        if (!state.puzzle || cellNodes.length !== 81) return;
         const sel = state.selected;
         const sr = Math.floor(sel / 9), sc = sel % 9, sb = boxOf(sel);
         const selVal = state.playerGrid[sel];
         const warnSet = getCageWarningSet();
 
         for (let i = 0; i < 81; i++) {
-          const el = cells[i];
+          const { el, noteDigits } = cellNodes[i];
           const r = Math.floor(i / 9), c = i % 9, b = boxOf(i);
           const val = state.playerGrid[i];
           const isWrong = state.settings.mistakeCheck && val !== 0 && val !== state.puzzle.solution[i];
 
-          el.style.backgroundColor = getBaseCellColor(i);
-          el.classList.remove("is-selected", "is-peer", "is-same", "is-error", "is-warn");
-          if (i === sel) el.classList.add("is-selected");
-          if (isWrong) el.classList.add("is-error");
-          else if (warnSet.has(i)) el.classList.add("is-warn");
-          else if (selVal !== 0 && val === selVal && i !== sel) el.classList.add("is-same");
-          else if ((r === sr || c === sc || b === sb) && i !== sel) el.classList.add("is-peer");
+          el.classList.toggle("is-selected", i === sel);
+          el.classList.toggle("is-error", isWrong);
+          el.classList.toggle("is-warn", !isWrong && warnSet.has(i));
+          el.classList.toggle("is-same", !isWrong && !warnSet.has(i) && selVal !== 0 && val === selVal && i !== sel);
+          el.classList.toggle("is-peer", !isWrong && !warnSet.has(i) && !(selVal !== 0 && val === selVal && i !== sel) && (r === sr || c === sc || b === sb) && i !== sel);
 
-          if (val !== 0) {
-            el.innerHTML = `<span class="cell-value${isWrong ? " error" : ""}">${val}</span>`;
-          } else {
+          if (val === 0) {
             const mask = state.notes[i];
-            if (mask === 0) {
-              el.innerHTML = "";
-            } else {
-              let html = `<div class="cell-notes">`;
+            if (mask !== 0) {
               for (let d = 1; d <= 9; d++) {
                 const has = (mask & (1 << (d - 1))) !== 0;
-                const match = has && selVal === d;
-                html += `<span class="note-digit${match ? " match" : ""}">${has ? d : ""}</span>`;
+                noteDigits[d - 1].classList.toggle("match", has && selVal === d);
               }
-              html += `</div>`;
-              el.innerHTML = html;
+            }
+          }
+        }
+      }
+
+      function renderBoard() {
+        if (!state.puzzle || cellNodes.length !== 81) return;
+        const sel = state.selected;
+        const selVal = state.playerGrid[sel];
+
+        for (let i = 0; i < 81; i++) {
+          const { el, valEl, notesEl, noteDigits } = cellNodes[i];
+          const val = state.playerGrid[i];
+          const isWrong = state.settings.mistakeCheck && val !== 0 && val !== state.puzzle.solution[i];
+
+          el.style.backgroundColor = getBaseCellColor(i);
+
+          if (val !== 0) {
+            const text = String(val);
+            if (valEl.textContent !== text) valEl.textContent = text;
+            valEl.classList.toggle("error", isWrong);
+            valEl.hidden = false;
+            notesEl.hidden = true;
+          } else {
+            valEl.hidden = true;
+            const mask = state.notes[i];
+            if (mask === 0) {
+              notesEl.hidden = true;
+            } else {
+              for (let d = 1; d <= 9; d++) {
+                const nd = noteDigits[d - 1];
+                const has = (mask & (1 << (d - 1))) !== 0;
+                const ch = has ? String(d) : "";
+                if (nd.textContent !== ch) nd.textContent = ch;
+                nd.classList.toggle("match", has && selVal === d);
+              }
+              notesEl.hidden = false;
             }
           }
         }
 
-        renderCageSVG();
+        updateSelectionClasses();
+
+        if (lastRenderedPuzzleId !== state.puzzle.id || lastRenderedTheme !== state.settings.theme) {
+          renderCageSVG();
+          lastRenderedPuzzleId = state.puzzle.id;
+          lastRenderedTheme = state.settings.theme;
+        }
         renderStatus();
         renderNumpad();
       }
@@ -2399,14 +2538,12 @@
         const hBtn = document.getElementById("btn-hint");
         const hTxt = document.getElementById("hint-count-text");
         if (hBtn && hTxt) {
-          hTxt.textContent = `${state.hintsLeft} / ${MAX_HINTS}`;
+          hTxt.textContent = `${state.hintsLeft}/${MAX_HINTS}`;
           hBtn.classList.toggle("empty", state.hintsLeft <= 0);
         }
 
         document.getElementById("notes-on-badge").classList.toggle("show", state.notesMode);
         document.getElementById("btn-notes").classList.toggle("active", state.notesMode);
-        document.getElementById("fast-switch").classList.toggle("on", state.fastMode);
-        document.getElementById("fast-icon").setAttribute("fill", state.fastMode ? "var(--accent)" : "#64748b");
       }
 
       function renderNumpad() {
@@ -2420,15 +2557,20 @@
           }
         }
         const pad = document.getElementById("numpad");
-        pad.innerHTML = "";
+        if (pad.children.length !== 9) {
+          pad.innerHTML = "";
+          for (let d = 1; d <= 9; d++) {
+            const btn = document.createElement("button");
+            btn.className = "numpad-btn";
+            btn.innerHTML = `<span class="numpad-digit">${d}</span><span class="numpad-count">9</span>`;
+            btn.addEventListener("click", () => handleDigitTap(d));
+            pad.appendChild(btn);
+          }
+        }
         for (let d = 1; d <= 9; d++) {
-          const btn = document.createElement("button");
-          btn.className = "numpad-btn";
-          if (counts[d] <= 0) btn.classList.add("completed");
-          if (state.fastMode && state.fastDigit === d) btn.classList.add("fast-selected");
-          btn.innerHTML = `<span class="numpad-digit">${d}</span><span class="numpad-count">${Math.max(0, counts[d])}</span>`;
-          btn.addEventListener("click", () => handleDigitTap(d));
-          pad.appendChild(btn);
+          const btn = pad.children[d - 1];
+          btn.classList.toggle("completed", counts[d] <= 0);
+          btn.querySelector(".numpad-count").textContent = String(Math.max(0, counts[d]));
         }
       }
 
@@ -2464,19 +2606,14 @@
 
       function handleCellTap(idx) {
         if (state.paused || state.finished || state.failed) return;
+        if (state.selected === idx) return;
         state.selected = idx;
-        if (state.fastMode) applyDigit(idx, state.fastDigit);
-        else { Sound.tap(); renderBoard(); }
+        Sound.tap();
+        updateSelectionClasses();
       }
 
       function handleDigitTap(d) {
         if (state.paused || state.finished || state.failed) return;
-        if (state.fastMode) {
-          state.fastDigit = d;
-          Sound.tap();
-          renderNumpad();
-          return;
-        }
         applyDigit(state.selected, d);
       }
 
@@ -3006,13 +3143,6 @@
         document.getElementById("btn-settings").onclick = showSettingsModal;
         document.getElementById("btn-puzzle-id").onclick = showCustomIdModal;
         document.getElementById("btn-hint").onclick = () => useHint(state.selected, false);
-        document.getElementById("btn-fast-input").onclick = () => {
-          state.fastMode = !state.fastMode;
-          Sound.tap();
-          renderStatus();
-          renderNumpad();
-          showToast(state.fastMode ? t().fastOn : t().fastOff);
-        };
         document.getElementById("btn-undo").onclick = handleUndo;
         document.getElementById("btn-erase").onclick = handleErase;
         document.getElementById("btn-notes").onclick = () => {
@@ -3046,8 +3176,11 @@
             else if (k === "ArrowRight") c = (c + 1) % 9;
             else return;
             e.preventDefault();
-            state.selected = r * 9 + c;
-            renderBoard();
+            const next = r * 9 + c;
+            if (next !== state.selected) {
+              state.selected = next;
+              updateSelectionClasses();
+            }
           }
         });
       }
