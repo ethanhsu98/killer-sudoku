@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pastel">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Killer Sudoku</title>
+  <style>
+    /* =========================================================
+     * 1. DESIGN TOKENS & THEMES (Pastel default, Light, Paper, Dark)
+     * ========================================================= */
+    :root,
+    [data-theme="pastel"] {
+      --bg-page: #e8e8e6;
+      --bg-app: #f4f3f0;
+      --bg-surface: #eceae6;
+      --bg-elevated: #faf9f7;
+      --text-main: #1c1e22;
+      --text-muted: #5d6168;
+      --accent: #2574f5;
+      --accent-soft: rgba(37, 116, 245, 0.14);
+      --digit-color: #1d4685;
+      --digit-error: #c62828;
+      --note-color: #3f434a;
+      --note-match: #1d4685;
+      --border-outer: #1c1e22;
+      --border-box: #1c1e22;
+      --border-inner: rgba(28, 30, 34, 0.14);
+      --cage-stroke: #2b2d30;
+      --cage-sum: #1c1e22;
+      --cell-base: #faf9f7;
+      --peer-overlay: rgba(28, 30, 34, 0.055);
+      --same-overlay: rgba(37, 116, 245, 0.18);
+      --error-overlay: rgba(220, 38, 38, 0.20);
+      --warn-overlay: rgba(234, 88, 12, 0.22);
+      --select-ring: #2574f5;
+      --select-glow: rgba(37, 116, 245, 0.25);
+      --pad-bg: #faf9f7;
+      --pad-border: #d5d3cd;
+      --pad-text: #1d4685;
+      --border-ui: #d8d6d0;
+      --shadow-app: 0 12px 36px rgba(28, 30, 34, 0.10);
+      --toast-bg: rgba(28, 30, 34, 0.92);
+      --toast-text: #ffffff;
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f1f5f9;
+      --bg-app: #ffffff;
+      --bg-surface: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #1d6fd8;
+      --accent-soft: #e0eeff;
+      --digit-color: #1d6fd8;
+      --digit-error: #dc2626;
+      --note-color: #64748b;
+      --note-match: #1d6fd8;
+      --border-outer: #1e293b;
+      --border-box: #1e293b;
+      --border-inner: #cbd5e1;
+      --cage-stroke: #475569;
+      --cage-sum: #1e293b;
+      --cell-base: #ffffff;
+      --peer-overlay: rgba(15, 23, 42, 0.045);
+      --same-overlay: rgba(29, 111, 216, 0.16);
+      --error-overlay: rgba(220, 38, 38, 0.14);
+      --warn-overlay: rgba(245, 158, 11, 0.18);
+      --select-ring: #1d6fd8;
+      --select-glow: rgba(29, 111, 216, 0.22);
+      --pad-bg: #f8fafc;
+      --pad-border: #e2e8f0;
+      --pad-text: #1d6fd8;
+      --border-ui: #e2e8f0;
+      --shadow-app: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --toast-bg: rgba(15, 23, 42, 0.92);
+      --toast-text: #ffffff;
+    }
+
+    [data-theme="paper"] {
+      --bg-page: #ece5d5;
+      --bg-app: #f8f3e8;
+      --bg-surface: #eee6d5;
+      --bg-elevated: #fcf8ef;
+      --text-main: #3b3228;
+      --text-muted: #786a59;
+      --accent: #b45309;
+      --accent-soft: #f6e0b5;
+      --digit-color: #7c3a06;
+      --digit-error: #b91c1c;
+      --note-color: #786a59;
+      --note-match: #92400e;
+      --border-outer: #443a2e;
+      --border-box: #443a2e;
+      --border-inner: #d4c7b2;
+      --cage-stroke: #6e5f4d;
+      --cage-sum: #3b3228;
+      --cell-base: #fbf7ee;
+      --peer-overlay: rgba(68, 58, 46, 0.06);
+      --same-overlay: rgba(180, 83, 9, 0.16);
+      --error-overlay: rgba(185, 28, 28, 0.16);
+      --warn-overlay: rgba(217, 119, 6, 0.20);
+      --select-ring: #b45309;
+      --select-glow: rgba(180, 83, 9, 0.22);
+      --pad-bg: #f3ecde;
+      --pad-border: #dad0bc;
+      --pad-text: #92400e;
+      --border-ui: #dcd2be;
+      --shadow-app: 0 12px 32px rgba(68, 58, 46, 0.12);
+      --toast-bg: rgba(59, 50, 40, 0.94);
+      --toast-text: #fbf7ee;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-app: #111827;
+      --bg-surface: #1f2937;
+      --bg-elevated: #172033;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --digit-color: #93c5fd;
+      --digit-error: #f87171;
+      --note-color: #94a3b8;
+      --note-match: #93c5fd;
+      --border-outer: #94a3b8;
+      --border-box: #cbd5e1;
+      --border-inner: #334155;
+      --cage-stroke: #94a3b8;
+      --cage-sum: #e2e8f0;
+      --cell-base: #111827;
+      --peer-overlay: rgba(148, 163, 184, 0.10);
+      --same-overlay: rgba(96, 165, 250, 0.22);
+      --error-overlay: rgba(248, 113, 113, 0.22);
+      --warn-overlay: rgba(251, 191, 36, 0.20);
+      --select-ring: #60a5fa;
+      --select-glow: rgba(96, 165, 250, 0.30);
+      --pad-bg: #1e293b;
+      --pad-border: #334155;
+      --pad-text: #93c5fd;
+      --border-ui: #334155;
+      --shadow-app: 0 14px 36px rgba(0, 0, 0, 0.65);
+      --toast-bg: rgba(241, 245, 249, 0.95);
+      --toast-text: #0f172a;
+    }
+
+    /* =========================================================
+     * 2. BASE LAYOUT & RESET
+     * ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-app);
+      box-shadow: var(--shadow-app);
+      display: flex;
+      flex-direction: column;
+      padding: 8px 12px 18px;
+      position: relative;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 540px) {
+      .app-shell {
+        padding: 12px 20px 22px;
+      }
+    }
+
+    /* =========================================================
+     * 3. HEADER BAR & THEME POPOVER
+     * ========================================================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+      position: relative;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      margin-left: 2px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .icon-btn:hover { background: var(--bg-surface); }
+    .icon-btn:active { transform: scale(0.92); }
+
+    .lang-pill {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-ui);
+      color: var(--text-main);
+      transition: border-color 0.15s ease, color 0.15s ease;
+      margin-right: 2px;
+    }
+
+    .lang-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Theme Swatch Popover */
+    .theme-popover {
+      position: absolute;
+      top: 46px;
+      right: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-ui);
+      border-radius: 14px;
+      padding: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      z-index: 40;
+      display: none;
+      min-width: 196px;
+    }
+
+    .theme-popover.open {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .theme-swatch-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      background: var(--bg-surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .theme-swatch-btn:active { transform: scale(0.96); }
+    .theme-swatch-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+    }
+
+    /* =========================================================
+     * 4. STATUS BAR
+     * ========================================================= */
+    .status-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      align-items: center;
+      margin: 6px 2px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+    }
+
+    .status-item:first-child { align-items: flex-start; }
+    .status-item:last-child { align-items: flex-end; }
+
+    .status-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .status-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-val.accent { color: var(--accent); }
+    .status-val.danger { color: var(--digit-error); }
+
+    /* =========================================================
+     * 5. 9x9 BOARD & SVG CAGE OVERLAY
+     * ========================================================= */
+    .board-container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .board-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 2.8px solid var(--border-outer);
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--cell-base);
+    }
+
+    .board-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-right: 1px solid var(--border-inner);
+      border-bottom: 1px solid var(--border-inner);
+      background-color: var(--cell-base);
+      transition: background-color 0.08s ease;
+    }
+
+    .cell.no-right { border-right: none; }
+    .cell.no-bottom { border-bottom: none; }
+
+    /* Subtle overlay layers so pastel cage colors stay crisp & readable */
+    .cell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: transparent;
+      transition: background-color 0.08s ease;
+    }
+
+    .cell.is-peer::before { background: var(--peer-overlay); }
+    .cell.is-same::before { background: var(--same-overlay); }
+    .cell.is-warn::before { background: var(--warn-overlay); }
+    .cell.is-error::before { background: var(--error-overlay); }
+
+    /* Crisp bright-blue rounded inset selection ring */
+    .cell.is-selected::after {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      border-radius: 5px;
+      border: 3px solid var(--select-ring);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 0 0 1px var(--select-glow);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .cell-value {
+      position: relative;
+      z-index: 4;
+      font-size: clamp(19px, 5.8vw, 31px);
+      font-weight: 600;
+      line-height: 1;
+      color: var(--digit-color);
+      pointer-events: none;
+      margin-top: 6px;
+    }
+
+    .cell-value.error {
+      color: var(--digit-error);
+      font-weight: 700;
+    }
+
+    .cell-notes {
+      position: absolute;
+      inset: 16px 3px 3px 3px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    @media (min-width: 480px) {
+      .cell-notes {
+        inset: 18px 4px 4px 4px;
+      }
+    }
+
+    .note-digit {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(8px, 2.15vw, 11.5px);
+      font-weight: 600;
+      color: var(--note-color);
+      line-height: 1;
+    }
+
+    .note-digit.match {
+      color: var(--note-match);
+      font-weight: 800;
+    }
+
+    /* Aligned SVG Overlay for Cage Borders, Sum Cutouts & 3x3 Dividers */
+    .cage-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Overlays inside board */
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--bg-app);
+      text-align: center;
+      padding: 20px;
+    }
+
+    .board-overlay.open { display: flex; }
+
+    .loading-overlay {
+      background: rgba(244, 243, 240, 0.92);
+      z-index: 25;
+    }
+
+    [data-theme="dark"] .loading-overlay {
+      background: rgba(17, 24, 39, 0.92);
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 3.5px solid var(--accent-soft);
+      border-top-color: var(--accent);
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-3px); }
+      40% { transform: translateX(3px); }
+      60% { transform: translateX(-2px); }
+      80% { transform: translateX(2px); }
+    }
+
+    .anim-shake .cell-value { animation: shake 0.28s ease; }
+
+    @keyframes unitPulse {
+      0% { background: rgba(16, 185, 129, 0.36); }
+      100% { background: transparent; }
+    }
+
+    .cell.unit-pulse::before {
+      animation: unitPulse 0.75s ease-out forwards;
+    }
+
+    /* =========================================================
+     * 6. METADATA ROW (Puzzle ID + Fast Input)
+     * ========================================================= */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 2px 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .id-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .id-btn {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+
+    .id-btn:hover { background: var(--bg-surface); color: var(--text-main); }
+
+    .unique-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .fast-toggle {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .switch-track {
+      width: 40px;
+      height: 22px;
+      border-radius: 9999px;
+      background: var(--border-ui);
+      position: relative;
+      transition: background-color 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-track.on { background: var(--accent); }
+
+    .switch-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.18s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .switch-track.on .switch-thumb { transform: translateX(18px); }
+
+    /* =========================================================
+     * 7. 3-BUTTON ACTION TOOLBAR (Undo / Erase / Notes)
+     * ========================================================= */
+    .action-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 390px;
+      width: 100%;
+      margin: 14px auto 0;
+    }
+
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 10px 8px;
+      border-radius: 14px;
+      color: var(--text-main);
+      position: relative;
+      transition: background-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .action-btn:hover { background: var(--bg-surface); }
+    .action-btn:active { transform: scale(0.94); }
+
+    .action-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .action-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .notes-on-badge {
+      position: absolute;
+      top: 3px;
+      right: calc(50% - 29px);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      line-height: 1;
+      display: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .notes-on-badge.show { display: inline-flex; }
+
+    /* =========================================================
+     * 8. NUMBER PAD 1-9
+     * ========================================================= */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 5px;
+      margin-top: 14px;
+      width: 100%;
+    }
+
+    @media (min-width: 480px) {
+      .numpad { gap: 7px; }
+    }
+
+    .numpad-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 0 7px;
+      border-radius: 11px;
+      background: var(--pad-bg);
+      border: 1px solid var(--pad-border);
+      color: var(--pad-text);
+      transition: transform 0.08s ease, background-color 0.14s ease, opacity 0.18s ease, border-color 0.14s ease;
+    }
+
+    .numpad-btn:active { transform: scale(0.93); }
+
+    .numpad-btn.fast-selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .numpad-btn.fast-selected .numpad-count {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .numpad-btn.completed { opacity: 0.28; }
+
+    .numpad-digit {
+      font-size: clamp(20px, 5.8vw, 27px);
+      font-weight: 600;
+      line-height: 1.05;
+    }
+
+    .numpad-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .numpad-count.hidden { display: none; }
+
+    /* =========================================================
+     * 9. MODALS, BUTTONS & TOAST
+     * ========================================================= */
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn-primary:hover { opacity: 0.93; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border-ui);
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn-secondary:active { transform: scale(0.98); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(2.5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border-ui);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28);
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      font-size: 22px;
+      line-height: 1;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover { background: var(--bg-surface); color: var(--text-main); }
+
+    .setting-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-ui);
+      text-align: left;
+      font-size: 14px;
+      font-weight: 500;
+      gap: 12px;
+    }
+
+    .setting-row:last-child { border-bottom: none; }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-ui);
+      border-radius: 10px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-ui);
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-ui);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .input-field:focus { border-color: var(--accent); }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .rules-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-ui);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-main);
+      margin-top: 12px;
+    }
+
+    .rules-box p { margin: 0 0 7px; }
+    .rules-box p:last-child { margin-bottom: 0; }
+
+    .toast {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--toast-bg);
+      color: var(--toast-text);
+      padding: 8px 16px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="top-group">
+        <button id="btn-menu" class="icon-btn" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <span id="app-title" class="app-title">Killer Sudoku</span>
+      </div>
+
+      <div class="top-group">
+        <button id="btn-lang" class="lang-pill" aria-label="Switch Language">EN | 繁中</button>
+        <button id="btn-pause" class="icon-btn" aria-label="Pause">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9.5" />
+            <line x1="10" y1="9" x2="10" y2="15" />
+            <line x1="14" y1="9" x2="14" y2="15" />
+          </svg>
+        </button>
+        <button id="btn-theme" class="icon-btn" aria-label="Theme">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2.5a9.5 9.5 0 0 0 0 19c1.4 0 2.5-1.1 2.5-2.5 0-.6-.2-1.2-.6-1.6-.4-.4-.6-.9-.6-1.5 0-1.4 1.1-2.5 2.5-2.5h2.2A3.5 3.5 0 0 0 21.5 10 9.5 9.5 0 0 0 12 2.5Z" />
+            <circle cx="7.5" cy="11.5" r="1.1" fill="currentColor" />
+            <circle cx="10.5" cy="7.5" r="1.1" fill="currentColor" />
+            <circle cx="15" cy="7.5" r="1.1" fill="currentColor" />
+          </svg>
+        </button>
+        <button id="btn-settings" class="icon-btn" aria-label="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .69.4 1.32 1.03 1.58.15.06.31.09.48.09H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Compact Visual Theme Swatch Popover -->
+      <div id="theme-popover" class="theme-popover" role="menu"></div>
+    </header>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-item">
+        <span id="lbl-difficulty" class="status-label">Difficulty</span>
+        <span class="status-val">Killer</span>
+      </div>
+      <div class="status-item">
+        <span id="lbl-mistakes" class="status-label">Mistakes</span>
+        <span id="val-mistakes" class="status-val">0 / 3</span>
+      </div>
+      <div class="status-item">
+        <span id="lbl-score" class="status-label">Score</span>
+        <span id="val-score" class="status-val accent">0</span>
+      </div>
+      <div class="status-item">
+        <span id="lbl-time" class="status-label">Time</span>
+        <span id="val-time" class="status-val">00:00</span>
+      </div>
+    </div>
+
+    <!-- 9x9 Killer Sudoku Board -->
+    <div class="board-container">
+      <div class="board-wrapper" id="board-wrapper">
+        <div id="board-grid" class="board-grid"></div>
+        <svg id="cage-svg" class="cage-svg" viewBox="0 0 900 900" preserveAspectRatio="none"></svg>
+
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="board-overlay">
+          <div style="width:52px;height:52px;border-radius:9999px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+          </div>
+          <div id="pause-title" style="font-size:19px;font-weight:800;">Game Paused</div>
+          <div style="display:flex;flex-direction:column;gap:8px;width:190px;">
+            <button id="btn-resume" class="btn-primary">Resume</button>
+            <button id="btn-pause-restart" class="btn-secondary">Restart</button>
+          </div>
+        </div>
+
+        <!-- Subtle Loading Overlay (shown only if generation > 120ms) -->
+        <div id="loading-overlay" class="board-overlay loading-overlay">
+          <div class="spinner"></div>
+          <div id="loading-text" style="font-size:13px;font-weight:600;color:var(--text-muted);">Generating unique puzzle...</div>
+        </div>
+      </div>
+
+      <!-- Puzzle ID & Fast-Input Row -->
+      <div class="meta-row">
+        <div class="id-group">
+          <button id="btn-puzzle-id" class="id-btn" title="Copy or change Puzzle ID">
+            <span id="puzzle-id-text">ID: ------</span>
+          </button>
+          <span id="unique-pill" class="unique-pill">✓ Unique</span>
+        </div>
+
+        <button id="btn-fast-input" class="fast-toggle" aria-label="Toggle Fast Input">
+          <span id="lbl-fast">Fast Input</span>
+          <div id="fast-switch" class="switch-track">
+            <div class="switch-thumb">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="#64748b" id="fast-icon">
+                <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
+              </svg>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- EXACTLY 3 Clean Centered Action Buttons: Undo, Erase, Notes -->
+      <div class="action-bar">
+        <button id="btn-undo" class="action-btn">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14L4 9l5-5" />
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+          </svg>
+          <span id="lbl-undo" class="action-label">Undo</span>
+        </button>
+
+        <button id="btn-erase" class="action-btn">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />
+            <path d="M22 21H7" />
+            <path d="m5 11 9 9" />
+          </svg>
+          <span id="lbl-erase" class="action-label">Erase</span>
+        </button>
+
+        <button id="btn-notes" class="action-btn">
+          <span id="notes-on-badge" class="notes-on-badge">ON</span>
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+            <path d="m15 5 4 4" />
+          </svg>
+          <span id="lbl-notes" class="action-label">Notes</span>
+        </button>
+      </div>
+
+      <!-- Number Pad 1-9 -->
+      <div id="numpad" class="numpad"></div>
+    </div>
+  </div>
+
+  <!-- Toast Message -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-root" class="modal-backdrop"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+       * 1. CONSTANTS & PASTEL PALETTE (5 Soft Muted Shades)
+       * ========================================================= */
+      const PASTEL_PALETTE = [
+        "#ecc4d4", // Rose Pink
+        "#c3dfc0", // Sage Green
+        "#c3c9ed", // Periwinkle Blue
+        "#ede7b5", // Butter Yellow
+        "#f0d0bc", // Soft Peach
+      ];
+
+      const THEMES = ["pastel", "light", "paper", "dark"];
+      const THEME_SWATCHES = {
+        pastel: "conic-gradient(#ecc4d4 0 25%, #c3dfc0 25% 50%, #c3c9ed 50% 75%, #ede7b5 75% 100%)",
+        light: "#ffffff",
+        paper: "#f3ecde",
+        dark: "#1f2937",
+      };
+
+      const STORAGE_KEY = "killer_sudoku_pastel_v1_state";
+      const SETTINGS_KEY = "killer_sudoku_pastel_v1_settings";
+      const STATS_KEY = "killer_sudoku_pastel_v1_stats";
+      const LANG_KEY = "killer_sudoku_pastel_v1_lang";
+
+      /* =========================================================
+       * 2. BILINGUAL I18N (English Default + Traditional Chinese)
+       * ========================================================= */
+      const I18N = {
+        en: {
+          title: "Killer Sudoku",
+          difficulty: "Difficulty",
+          mistakes: "Mistakes",
+          score: "Score",
+          time: "Time",
+          uniquePill: "✓ Unique",
+          fastInput: "Fast Input",
+          undo: "Undo",
+          erase: "Erase",
+          notes: "Notes",
+          paused: "Game Paused",
+          resume: "Resume",
+          restart: "Restart",
+          generating: "Generating unique puzzle...",
+          themes: {
+            pastel: "Pastel",
+            light: "Light",
+            paper: "Warm Paper",
+            dark: "Dark",
+          },
+          themeToast: (name) => `Theme: ${name}`,
+          fastOn: "Fast Input ON: pick a digit, then tap cells",
+          fastOff: "Fast Input OFF",
+          levelLoaded: (id) => `Level ID: ${id} (Verified Unique)`,
+          copiedId: (id) => `Copied ID: ${id}`,
+          invalidId: "Please enter a valid positive integer ID",
+          menuTitle: "Game Menu",
+          newPuzzle: "New Puzzle (Infinite Random)",
+          restartPuzzle: "Restart Current Puzzle",
+          customIdBtn: "Load Custom Puzzle ID",
+          howToPlay: "How to Play",
+          statCompleted: "Completed",
+          statBest: "Best Time",
+          statStreak: "Streak",
+          settingsTitle: "Settings",
+          langLabel: "Language",
+          themeLabel: "Theme",
+          setSound: "Sound Effects",
+          setHighlightSame: "Highlight Same Digits",
+          setHighlightPeers: "Highlight Row / Col / Box",
+          setAutoNotes: "Auto-Remove Notes",
+          setShowCounts: "Show Remaining Digit Counts",
+          setCageWarnings: "Show Cage Sum Warnings",
+          setCheckMistakes: "Check Mistakes (3 max)",
+          idLabel: "Custom Puzzle ID",
+          copyId: "Copy ID",
+          loadId: "Load",
+          rulesTitle: "How to Play Killer Sudoku",
+          rulesBody: `
+            <p>1. Fill every row, column, and 3×3 box with digits <b>1–9</b> with no repeats.</p>
+            <p>2. Dashed outlines form <b>cages</b>. The small number in the top-left corner is the <b>sum</b> of all digits in that cage.</p>
+            <p>3. Digits <b>cannot repeat</b> inside the same cage.</p>
+            <p>4. <b>Rule of 45:</b> Every full row, column, or 3×3 box sums to <b>45</b> (1+2+…+9).</p>
+          `,
+          gotIt: "Got it",
+          winTitle: "Puzzle Solved!",
+          gameOverTitle: "3 Mistakes Reached",
+          gameOverDesc: (id) => `Puzzle ID: ${id}. Try again or start a new puzzle?`,
+          tryAgain: "Try Again",
+          newPuzzleShort: "New Puzzle",
+        },
+        "zh-TW": {
+          title: "殺手數獨",
+          difficulty: "難度",
+          mistakes: "錯誤",
+          score: "分數",
+          time: "時間",
+          uniquePill: "✓ 唯一解",
+          fastInput: "快速輸入",
+          undo: "復原",
+          erase: "清除",
+          notes: "筆記",
+          paused: "遊戲暫停中",
+          resume: "繼續遊戲",
+          restart: "重新開始",
+          generating: "正在生成唯一解關卡...",
+          themes: {
+            pastel: "粉彩",
+            light: "日間白",
+            paper: "暖紙米",
+            dark: "夜間黑",
+          },
+          themeToast: (name) => `已切換主題：${name}`,
+          fastOn: "已開啟快速輸入：先選數字再點格子",
+          fastOff: "已關閉快速輸入",
+          levelLoaded: (id) => `已載入關卡 ID: ${id}（已驗證唯一解）`,
+          copiedId: (id) => `已複製 ID: ${id}`,
+          invalidId: "請輸入有效的正整數 ID",
+          menuTitle: "遊戲選單",
+          newPuzzle: "開始新關卡（無限隨機）",
+          restartPuzzle: "重玩目前關卡",
+          customIdBtn: "輸入關卡 ID 挑戰",
+          howToPlay: "玩法規則",
+          statCompleted: "已通關",
+          statBest: "最佳時間",
+          statStreak: "連勝次數",
+          settingsTitle: "遊戲設定",
+          langLabel: "語言 / Language",
+          themeLabel: "主題外觀",
+          setSound: "音效開關",
+          setHighlightSame: "高亮相同數字",
+          setHighlightPeers: "高亮同行／列／宮",
+          setAutoNotes: "填入正確數字時自動清除筆記",
+          setShowCounts: "顯示數字剩餘數量",
+          setCageWarnings: "顯示籠子總和錯誤警示",
+          setCheckMistakes: "檢查錯誤（上限 3 次）",
+          idLabel: "指定關卡 ID",
+          copyId: "複製 ID",
+          loadId: "載入",
+          rulesTitle: "殺手數獨玩法規則",
+          rulesBody: `
+            <p>1. 每一行、每一列與每個 3×3 九宮格內，皆須填入 <b>1～9</b> 且不重複。</p>
+            <p>2. 虛線圍成的區域為<b>籠子（Cage）</b>，左上角小數字代表籠內所有格子的<b>總和</b>。</p>
+            <p>3. 同一個籠子內<b>不可填入重複的數字</b>。</p>
+            <p>4. <b>45 法則：</b>任意完整的一行、一列或一個 3×3 宮總和必為 <b>45</b>（1+2+…+9）。</p>
+          `,
+          gotIt: "我知道了",
+          winTitle: "恭喜通關！",
+          gameOverTitle: "錯誤已達 3 次",
+          gameOverDesc: (id) => `關卡 ID: ${id}，要再試一次或開始新關卡嗎？`,
+          tryAgain: "重玩本關",
+          newPuzzleShort: "新關卡",
+        },
+      };
+
+      const t = () => I18N[state.lang] || I18N.en;
+
+      /* =========================================================
+       * 3. PRNG & MATH HELPERS
+       * ========================================================= */
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let x = Math.imul(a ^ (a >>> 15), 1 | a);
+          x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+          return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function shuffle(arr, rng) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+      function boxOf(idx) {
+        const r = Math.floor(idx / 9);
+        const c = idx % 9;
+        return Math.floor(r / 3) * 3 + Math.floor(c / 3);
+      }
+
+      function popCount9(mask) {
+        let c = 0;
+        for (let d = 0; d < 9; d++) if (mask & (1 << d)) c++;
+        return c;
+      }
+
+      function minSumFromMask(count, mask) {
+        let s = 0, got = 0;
+        for (let d = 0; d < 9 && got < count; d++) {
+          if (mask & (1 << d)) { s += d + 1; got++; }
+        }
+        return got === count ? s : 999;
+      }
+
+      function maxSumFromMask(count, mask) {
+        let s = 0, got = 0;
+        for (let d = 8; d >= 0 && got < count; d--) {
+          if (mask & (1 << d)) { s += d + 1; got++; }
+        }
+        return got === count ? s : -1;
+      }
+
+      /* =========================================================
+       * 4. WEB AUDIO API SYNTHESIZED SOUND EFFECTS
+       * ========================================================= */
+      const Sound = (() => {
+        let ctx = null;
+        function ensure() {
+          if (!state.settings.sound) return null;
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) ctx = new AC();
+          }
+          if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+          return ctx;
+        }
+        function tone(freq, dur, type = "sine", vol = 0.055, delay = 0) {
+          const ac = ensure();
+          if (!ac) return;
+          const now = ac.currentTime + delay;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+        return {
+          tap: () => tone(510, 0.04, "sine", 0.026),
+          place: () => tone(640, 0.065, "triangle", 0.042),
+          erase: () => tone(300, 0.055, "sine", 0.03),
+          error: () => tone(190, 0.16, "sawtooth", 0.038),
+          complete: () => {
+            tone(587.33, 0.11, "triangle", 0.048, 0);
+            tone(880, 0.16, "triangle", 0.048, 0.065);
+          },
+          win: () => {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              tone(f, 0.26, "triangle", 0.058, i * 0.085);
+            });
+          },
+        };
+      })();
+
+      /* =========================================================
+       * 5. DSATUR GRAPH COLORING FOR PASTEL CAGES
+       *    - Strictly guarantees NO two orthogonally adjacent cages share a color.
+       *    - Balances color usage and softly avoids matching diagonal neighbors.
+       * ========================================================= */
+      function colorCagesDSATUR(cages, seedId) {
+        const n = cages.length;
+        const cageOf = new Array(81).fill(-1);
+        for (let cid = 0; cid < n; cid++) {
+          for (const idx of cages[cid].cells) cageOf[idx] = cid;
+        }
+
+        const adj = Array.from({ length: n }, () => new Set());
+        const diagAdj = Array.from({ length: n }, () => new Set());
+
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            const a = cageOf[r * 9 + c];
+            if (r + 1 < 9) {
+              const b = cageOf[(r + 1) * 9 + c];
+              if (a !== b) { adj[a].add(b); adj[b].add(a); }
+            }
+            if (c + 1 < 9) {
+              const b = cageOf[r * 9 + (c + 1)];
+              if (a !== b) { adj[a].add(b); adj[b].add(a); }
+            }
+            // Diagonal adjacency (soft preference only)
+            if (r + 1 < 9 && c + 1 < 9) {
+              const b = cageOf[(r + 1) * 9 + (c + 1)];
+              if (a !== b) { diagAdj[a].add(b); diagAdj[b].add(a); }
+            }
+            if (r + 1 < 9 && c - 1 >= 0) {
+              const b = cageOf[(r + 1) * 9 + (c - 1)];
+              if (a !== b) { diagAdj[a].add(b); diagAdj[b].add(a); }
+            }
+          }
+        }
+
+        const K = PASTEL_PALETTE.length; // 5 colors
+        const color = new Array(n).fill(-1);
+        const usedCount = new Array(K).fill(0);
+        const offset = Math.abs(seedId) % K;
+
+        function pickNextNode() {
+          let best = -1;
+          let bestSat = -1;
+          let bestDeg = -1;
+          for (let u = 0; u < n; u++) {
+            if (color[u] !== -1) continue;
+            const seen = new Set();
+            for (const v of adj[u]) {
+              if (color[v] !== -1) seen.add(color[v]);
+            }
+            const sat = seen.size;
+            const deg = adj[u].size;
+            if (sat > bestSat || (sat === bestSat && deg > bestDeg)) {
+              bestSat = sat;
+              bestDeg = deg;
+              best = u;
+            }
+          }
+          return best;
+        }
+
+        function orderedColors(u) {
+          const forbidden = new Set();
+          for (const v of adj[u]) {
+            if (color[v] !== -1) forbidden.add(color[v]);
+          }
+          const cands = [];
+          for (let i = 0; i < K; i++) {
+            const col = (i + offset) % K;
+            if (forbidden.has(col)) continue;
+            let diagConflicts = 0;
+            for (const v of diagAdj[u]) {
+              if (!adj[u].has(v) && color[v] === col) diagConflicts++;
+            }
+            // Prefer least diagonal conflict, then least used globally
+            cands.push({ col, diagConflicts, count: usedCount[col], order: i });
+          }
+          cands.sort((a, b) =>
+            a.diagConflicts - b.diagConflicts ||
+            a.count - b.count ||
+            a.order - b.order
+          );
+          return cands.map((x) => x.col);
+        }
+
+        let steps = 0;
+        function solve(assigned) {
+          if (assigned === n) return true;
+          if (++steps > 6000) return false;
+          const u = pickNextNode();
+          if (u === -1) return true;
+          const cands = orderedColors(u);
+          for (const col of cands) {
+            color[u] = col;
+            usedCount[col]++;
+            if (solve(assigned + 1)) return true;
+            usedCount[col]--;
+            color[u] = -1;
+          }
+          return false;
+        }
+
+        if (!solve(0)) {
+          // Greedy safety fallback (planar graphs are 4-colorable so 5-color DSATUR virtually always succeeds)
+          for (let u = 0; u < n; u++) {
+            if (color[u] !== -1) continue;
+            const cands = orderedColors(u);
+            color[u] = cands.length ? cands[0] : (u % K);
+          }
+        }
+        return color;
+      }
+
+      /* =========================================================
+       * 6. KILLER SUDOKU GENERATOR & BITMASK MRV UNIQUE SOLVER
+       * ========================================================= */
+      function generateSolution(rng) {
+        const grid = Array.from({ length: 9 }, (_, r) =>
+          Array.from({ length: 9 }, (_, c) => ((r * 3 + Math.floor(r / 3) + c) % 9) + 1)
+        );
+        const digitMap = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rng);
+        const rowOrder = [];
+        for (const b of shuffle([0, 1, 2], rng)) {
+          for (const r of shuffle([0, 1, 2], rng)) rowOrder.push(b * 3 + r);
+        }
+        const colOrder = [];
+        for (const s of shuffle([0, 1, 2], rng)) {
+          for (const c of shuffle([0, 1, 2], rng)) colOrder.push(s * 3 + c);
+        }
+        const transpose = rng() < 0.5;
+        const flat = new Array(81);
+        for (let r = 0; r < 9; r++) {
+          for (let c = 0; c < 9; c++) {
+            const sr = rowOrder[transpose ? c : r];
+            const sc = colOrder[transpose ? r : c];
+            flat[r * 9 + c] = digitMap[grid[sr][sc] - 1];
+          }
+        }
+        return flat;
+      }
+
+      function isConnected(cells) {
+        if (cells.length <= 1) return true;
+        const set = new Set(cells);
+        const visited = new Set([cells[0]]);
+        const q = [cells[0]];
+        while (q.length) {
+          const cur = q.pop();
+          const r = Math.floor(cur / 9), c = cur % 9;
+          for (const [dr, dc] of DIRS) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < 9 && nc >= 0 && nc < 9) {
+              const ni = nr * 9 + nc;
+              if (set.has(ni) && !visited.has(ni)) { visited.add(ni); q.push(ni); }
+            }
+          }
+        }
+        return visited.size === cells.length;
+      }
+
+      function partitionCages(sol, rng) {
+        const cageOf = new Array(81).fill(-1);
+        const cages = [];
+        const indices = shuffle(Array.from({ length: 81 }, (_, i) => i), rng);
+
+        function pickTargetSize() {
+          const x = rng();
+          if (x < 0.44) return 2;
+          if (x < 0.79) return 3;
+          if (x < 0.96) return 4;
+          return 5;
+        }
+
+        for (const start of indices) {
+          if (cageOf[start] !== -1) continue;
+          const target = pickTargetSize();
+          const cells = [start];
+          let mask = 1 << (sol[start] - 1);
+          const cid = cages.length;
+          cageOf[start] = cid;
+
+          while (cells.length < target) {
+            const frontier = [];
+            const seen = new Set();
+            for (const cur of cells) {
+              const r = Math.floor(cur / 9), c = cur % 9;
+              for (const [dr, dc] of DIRS) {
+                const nr = r + dr, nc = c + dc;
+                if (nr < 0 || nr >= 9 || nc < 0 || nc >= 9) continue;
+                const ni = nr * 9 + nc;
+                if (cageOf[ni] === -1 && !seen.has(ni)) {
+                  const bit = 1 << (sol[ni] - 1);
+                  if (!(mask & bit)) { seen.add(ni); frontier.push(ni); }
+                }
+              }
+            }
+            if (!frontier.length) break;
+            const next = frontier[Math.floor(rng() * frontier.length)];
+            cells.push(next);
+            mask |= 1 << (sol[next] - 1);
+            cageOf[next] = cid;
+          }
+          cages.push(cells);
+        }
+
+        // Merge or steal for any size-1 orphan cage
+        for (let cid = 0; cid < cages.length; cid++) {
+          if (cages[cid].length !== 1) continue;
+          const u = cages[cid][0];
+          const uBit = 1 << (sol[u] - 1);
+          const r = Math.floor(u / 9), c = u % 9;
+          const neighbors = [];
+          for (const [dr, dc] of DIRS) {
+            const nr = r + dr, nc = c + dc;
+            if (nr < 0 || nr >= 9 || nc < 0 || nc >= 9) continue;
+            const ni = nr * 9 + nc;
+            const ncid = cageOf[ni];
+            if (ncid !== cid && ncid !== -1) neighbors.push({ ncid, ni });
+          }
+
+          let merged = false;
+          for (const { ncid } of neighbors) {
+            if (cages[ncid].length <= 4) {
+              let nMask = 0;
+              for (const x of cages[ncid]) nMask |= 1 << (sol[x] - 1);
+              if (!(nMask & uBit)) {
+                cages[ncid].push(u);
+                cageOf[u] = ncid;
+                cages[cid] = [];
+                merged = true;
+                break;
+              }
+            }
+          }
+          if (merged) continue;
+
+          for (const { ncid, ni } of neighbors) {
+            if (cages[ncid].length >= 3) {
+              const rem = cages[ncid].filter((x) => x !== ni);
+              if (isConnected(rem)) {
+                cages[ncid] = rem;
+                cages[cid].push(ni);
+                cageOf[ni] = cid;
+                break;
+              }
+            }
+          }
+        }
+
+        return cages
+          .filter((cs) => cs.length > 0)
+          .map((cs) => {
+            cs.sort((a, b) => a - b);
+            return { cells: cs, sum: cs.reduce((acc, idx) => acc + sol[idx], 0) };
+          });
+      }
+
+      function countSolutions(cages, maxNodes = 42000) {
+        const cageOf = new Array(81);
+        const cageRem = new Array(cages.length);
+        const cageEmpty = new Array(cages.length);
+        const cageMask = new Array(cages.length).fill(0);
+
+        for (let cid = 0; cid < cages.length; cid++) {
+          cageRem[cid] = cages[cid].sum;
+          cageEmpty[cid] = cages[cid].cells.length;
+          for (const idx of cages[cid].cells) cageOf[idx] = cid;
+        }
+
+        const rowMask = new Array(9).fill(0);
+        const colMask = new Array(9).fill(0);
+        const boxMask = new Array(9).fill(0);
+        const grid = new Array(81).fill(0);
+        const FULL = 511;
+
+        let solutionsFound = 0;
+        let altSolution = null;
+        let nodes = 0;
+        let timedOut = false;
+
+        function dfs(filled) {
+          if (solutionsFound >= 2 || timedOut) return;
+          if (++nodes > maxNodes) { timedOut = true; return; }
+          if (filled === 81) {
+            solutionsFound++;
+            if (solutionsFound === 2) altSolution = grid.slice();
+            return;
+          }
+
+          let bestIdx = -1, bestCount = 10, bestAvail = 0;
+          for (let i = 0; i < 81; i++) {
+            if (grid[i] !== 0) continue;
+            const r = Math.floor(i / 9), c = i % 9;
+            const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+            const cid = cageOf[i];
+            const used = rowMask[r] | colMask[c] | boxMask[b] | cageMask[cid];
+            const avail = FULL & ~used;
+            const remE = cageEmpty[cid], remS = cageRem[cid];
+
+            if (remE === 1) {
+              if (remS < 1 || remS > 9 || !(avail & (1 << (remS - 1)))) return;
+              bestIdx = i; bestCount = 1; bestAvail = 1 << (remS - 1);
+              break;
+            }
+            if (avail === 0) return;
+            const cnt = popCount9(avail);
+            if (cnt === 0) return;
+            if (cnt < bestCount) {
+              bestCount = cnt; bestIdx = i; bestAvail = avail;
+              if (cnt === 1) break;
+            }
+          }
+
+          if (bestIdx === -1) return;
+          const r = Math.floor(bestIdx / 9), c = bestIdx % 9;
+          const b = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+          const cid = cageOf[bestIdx];
+
+          for (let d = 0; d < 9; d++) {
+            const bit = 1 << d;
+            if (!(bestAvail & bit)) continue;
+            const val = d + 1;
+            const newRemSum = cageRem[cid] - val;
+            const newRemEmpty = cageEmpty[cid] - 1;
+            if (newRemSum < 0) continue;
+            if (newRemEmpty === 0) {
+              if (newRemSum !== 0) continue;
+            } else {
+              const futureAvail = FULL & ~(cageMask[cid] | bit);
+              if (newRemSum < minSumFromMask(newRemEmpty, futureAvail)) continue;
+              if (newRemSum > maxSumFromMask(newRemEmpty, futureAvail)) continue;
+            }
+
+            grid[bestIdx] = val;
+            rowMask[r] |= bit; colMask[c] |= bit; boxMask[b] |= bit; cageMask[cid] |= bit;
+            cageRem[cid] = newRemSum; cageEmpty[cid] = newRemEmpty;
+            dfs(filled + 1);
+            grid[bestIdx] = 0;
+            rowMask[r] ^= bit; colMask[c] ^= bit; boxMask[b] ^= bit; cageMask[cid] ^= bit;
+            cageRem[cid] += val; cageEmpty[cid] += 1;
+            if (solutionsFound >= 2 || timedOut) return;
+          }
+        }
+
+        dfs(0);
+        return { count: solutionsFound, timedOut, altSolution };
+      }
+
+      function splitCageInTwo(cells, sol, altSol, allowSingle, rng) {
+        const n = cells.length;
+        if (n < 2) return null;
+        if (n === 2 && !allowSingle) return null;
+        const minSize = allowSingle ? 1 : 2;
+        const setAll = new Set(cells);
+        let fallback = null;
+
+        for (const seed of shuffle(cells.slice(), rng)) {
+          for (let target = minSize; target <= Math.floor(n / 2); target++) {
+            const partA = [seed];
+            const setA = new Set(partA);
+            while (partA.length < target) {
+              const cands = [];
+              for (const u of partA) {
+                const r = Math.floor(u / 9), c = u % 9;
+                for (const [dr, dc] of DIRS) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr < 0 || nr >= 9 || nc < 0 || nc >= 9) continue;
+                  const ni = nr * 9 + nc;
+                  if (setAll.has(ni) && !setA.has(ni)) cands.push(ni);
+                }
+              }
+              if (!cands.length) break;
+              const pick = cands[Math.floor(rng() * cands.length)];
+              partA.push(pick); setA.add(pick);
+            }
+            if (partA.length !== target) continue;
+            const partB = cells.filter((x) => !setA.has(x));
+            if (partB.length < minSize || !isConnected(partB)) continue;
+
+            partA.sort((a, b) => a - b);
+            partB.sort((a, b) => a - b);
+            const sumA = partA.reduce((a, i) => a + sol[i], 0);
+            const sumB = partB.reduce((a, i) => a + sol[i], 0);
+            const pair = [{ cells: partA, sum: sumA }, { cells: partB, sum: sumB }];
+            if (altSol) {
+              const altSumA = partA.reduce((a, i) => a + altSol[i], 0);
+              if (altSumA !== sumA) return pair;
+            }
+            if (!fallback) fallback = pair;
+          }
+        }
+        return fallback;
+      }
+
+      function generateUniquePuzzle(seedId) {
+        const rng = mulberry32(seedId);
+        const sol = generateSolution(rng);
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+          let cages = partitionCages(sol, rng);
+          let allowSingle = false;
+
+          for (let step = 0; step < 30; step++) {
+            if (step >= 8) allowSingle = true;
+            const res = countSolutions(cages, 40000);
+            if (!res.timedOut && res.count === 1) {
+              const cageColors = colorCagesDSATUR(cages, seedId);
+              return { id: seedId, solution: sol, cages, cageColors };
+            }
+
+            let splitIdx = -1;
+            if (res.timedOut) {
+              let maxLen = 0;
+              for (let i = 0; i < cages.length; i++) {
+                if (cages[i].cells.length > maxLen) { maxLen = cages[i].cells.length; splitIdx = i; }
+              }
+            } else if (res.altSolution) {
+              const alt = res.altSolution;
+              const diffs = [];
+              for (let i = 0; i < cages.length; i++) {
+                const cs = cages[i].cells;
+                if (cs.length >= (allowSingle ? 2 : 3) && cs.some((idx) => sol[idx] !== alt[idx])) {
+                  diffs.push(i);
+                }
+              }
+              diffs.sort((a, b) => cages[b].cells.length - cages[a].cells.length);
+              if (diffs.length) splitIdx = diffs[0];
+            }
+            if (splitIdx === -1) break;
+            const parts = splitCageInTwo(cages[splitIdx].cells, sol, res.altSolution, allowSingle, rng);
+            if (!parts) break;
+            cages.splice(splitIdx, 1, parts[0], parts[1]);
+          }
+        }
+
+        let cages = partitionCages(sol, mulberry32(seedId + 99991));
+        for (let guard = 0; guard < 81; guard++) {
+          const res = countSolutions(cages, 35000);
+          if (!res.timedOut && res.count === 1) {
+            const cageColors = colorCagesDSATUR(cages, seedId);
+            return { id: seedId, solution: sol, cages, cageColors };
+          }
+          const idx = cages.findIndex((c) => c.cells.length >= 2);
+          if (idx === -1) break;
+          const parts = splitCageInTwo(cages[idx].cells, sol, res.altSolution, true, rng);
+          if (!parts) break;
+          cages.splice(idx, 1, parts[0], parts[1]);
+        }
+        const cageColors = colorCagesDSATUR(cages, seedId);
+        return { id: seedId, solution: sol, cages, cageColors };
+      }
+
+      /* =========================================================
+       * 7. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+       * ========================================================= */
+      const defaultSettings = {
+        theme: "pastel",
+        sound: true,
+        highlightSame: true,
+        highlightPeers: true,
+        autoRemoveNotes: true,
+        showCounts: true,
+        showCageWarnings: true,
+        checkMistakes: true,
+      };
+
+      const defaultStats = { completed: 0, bestTime: null, streak: 0 };
+
+      const state = {
+        lang: "en",
+        puzzle: null,
+        cageOf: new Array(81).fill(0),
+        playerGrid: new Array(81).fill(0),
+        notes: new Array(81).fill(0),
+        undoStack: [],
+        selected: 0,
+        fastMode: false,
+        fastDigit: 1,
+        notesMode: false,
+        mistakes: 0,
+        score: 0,
+        streakBonus: 0,
+        elapsed: 0,
+        paused: false,
+        finished: false,
+        failed: false,
+        activeModal: null,
+        settings: { ...defaultSettings },
+        stats: { ...defaultStats },
+      };
+
+      let timerHandle = null;
+      let toastHandle = null;
+      let loadingTimer = null;
+
+      function loadStorage() {
+        try {
+          const savedLang = localStorage.getItem(LANG_KEY);
+          if (savedLang === "en" || savedLang === "zh-TW") state.lang = savedLang;
+        } catch {}
+        try {
+          const s = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+          if (s) state.settings = { ...defaultSettings, ...s };
+        } catch {}
+        try {
+          const st = JSON.parse(localStorage.getItem(STATS_KEY));
+          if (st) state.stats = { ...defaultStats, ...st };
+        } catch {}
+
+        applyTheme(state.settings.theme);
+        applyStaticLanguage();
+
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved && saved.puzzle && Array.isArray(saved.puzzle.solution) && saved.puzzle.solution.length === 81) {
+            state.puzzle = saved.puzzle;
+            if (!Array.isArray(state.puzzle.cageColors) || state.puzzle.cageColors.length !== state.puzzle.cages.length) {
+              state.puzzle.cageColors = colorCagesDSATUR(state.puzzle.cages, state.puzzle.id);
+            }
+            rebuildCageOf();
+            state.playerGrid = saved.playerGrid || new Array(81).fill(0);
+            state.notes = saved.notes || new Array(81).fill(0);
+            state.undoStack = saved.undoStack || [];
+            state.mistakes = saved.mistakes || 0;
+            state.score = saved.score || 0;
+            state.streakBonus = saved.streakBonus || 0;
+            state.elapsed = saved.elapsed || 0;
+            state.finished = !!saved.finished;
+            state.failed = !!saved.failed;
+            state.selected = typeof saved.selected === "number" ? saved.selected : 0;
+            return true;
+          }
+        } catch {}
+        return false;
+      }
+
+      function saveGame() {
+        if (!state.puzzle) return;
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              puzzle: state.puzzle,
+              playerGrid: state.playerGrid,
+              notes: state.notes,
+              undoStack: state.undoStack.slice(-50),
+              mistakes: state.mistakes,
+              score: state.score,
+              streakBonus: state.streakBonus,
+              elapsed: state.elapsed,
+              finished: state.finished,
+              failed: state.failed,
+              selected: state.selected,
+            })
+          );
+        } catch {}
+      }
+
+      function saveSettings() {
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); } catch {}
+      }
+
+      function saveStats() {
+        try { localStorage.setItem(STATS_KEY, JSON.stringify(state.stats)); } catch {}
+      }
+
+      function rebuildCageOf() {
+        state.cageOf = new Array(81).fill(0);
+        state.puzzle.cages.forEach((cg, cid) => {
+          cg.cells.forEach((idx) => (state.cageOf[idx] = cid));
+        });
+      }
+
+      function applyTheme(theme) {
+        if (!THEMES.includes(theme)) theme = "pastel";
+        state.settings.theme = theme;
+        document.documentElement.setAttribute("data-theme", theme);
+        saveSettings();
+        renderThemePopover();
+      }
+
+      function setLanguage(lang) {
+        if (lang !== "en" && lang !== "zh-TW") return;
+        state.lang = lang;
+        try { localStorage.setItem(LANG_KEY, lang); } catch {}
+        applyStaticLanguage();
+        renderThemePopover();
+        if (state.puzzle) renderBoard();
+        if (state.activeModal) refreshOpenModal();
+      }
+
+      function applyStaticLanguage() {
+        const L = t();
+        document.documentElement.lang = state.lang === "zh-TW" ? "zh-Hant" : "en";
+        document.title = L.title;
+        document.getElementById("app-title").textContent = L.title;
+        document.getElementById("btn-lang").textContent = state.lang === "en" ? "EN | 繁中" : "繁中 | EN";
+        document.getElementById("lbl-difficulty").textContent = L.difficulty;
+        document.getElementById("lbl-mistakes").textContent = L.mistakes;
+        document.getElementById("lbl-score").textContent = L.score;
+        document.getElementById("lbl-time").textContent = L.time;
+        document.getElementById("unique-pill").textContent = L.uniquePill;
+        document.getElementById("lbl-fast").textContent = L.fastInput;
+        document.getElementById("lbl-undo").textContent = L.undo;
+        document.getElementById("lbl-erase").textContent = L.erase;
+        document.getElementById("lbl-notes").textContent = L.notes;
+        document.getElementById("pause-title").textContent = L.paused;
+        document.getElementById("btn-resume").textContent = L.resume;
+        document.getElementById("btn-pause-restart").textContent = L.restart;
+        document.getElementById("loading-text").textContent = L.generating;
+      }
+
+      function formatTime(sec) {
+        return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastHandle);
+        toastHandle = setTimeout(() => el.classList.remove("show"), 2100);
+      }
+
+      /* =========================================================
+       * 8. RENDERING: BOARD, PASTEL CAGES & SVG OVERLAY
+       * ========================================================= */
+      function buildBoardDOM() {
+        const gridEl = document.getElementById("board-grid");
+        gridEl.innerHTML = "";
+        for (let i = 0; i < 81; i++) {
+          const r = Math.floor(i / 9), c = i % 9;
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (c === 8) cell.classList.add("no-right");
+          if (r === 8) cell.classList.add("no-bottom");
+          cell.addEventListener("click", () => handleCellTap(i));
+          gridEl.appendChild(cell);
+        }
+      }
+
+      function getCageWarningSet() {
+        const warn = new Set();
+        if (!state.settings.showCageWarnings || !state.puzzle) return warn;
+        for (const cage of state.puzzle.cages) {
+          let sum = 0, filled = 0, dup = false;
+          const seen = new Set();
+          for (const idx of cage.cells) {
+            const v = state.playerGrid[idx];
+            if (v !== 0) {
+              sum += v;
+              filled++;
+              if (seen.has(v)) dup = true;
+              seen.add(v);
+            }
+          }
+          if (dup || sum > cage.sum || (filled === cage.cells.length && sum !== cage.sum)) {
+            for (const idx of cage.cells) warn.add(idx);
+          }
+        }
+        return warn;
+      }
+
+      function getBaseCellColor(idx) {
+        if (state.settings.theme === "pastel" && state.puzzle && state.puzzle.cageColors) {
+          const cid = state.cageOf[idx];
+          const colorIdx = state.puzzle.cageColors[cid] % PASTEL_PALETTE.length;
+          return PASTEL_PALETTE[colorIdx];
+        }
+        return "var(--cell-base)";
+      }
+
+      function renderCageSVG() {
+        const svg = document.getElementById("cage-svg");
+        if (!state.puzzle) return;
+        const CELL = 100;
+        const INSET = 5.5;
+        let paths = "";
+        let labels = "";
+
+        state.puzzle.cages.forEach((cage, cid) => {
+          const cellSet = new Set(cage.cells);
+          const dParts = [];
+
+          for (const idx of cage.cells) {
+            const r = Math.floor(idx / 9), c = idx % 9;
+            const hasTop = cellSet.has((r - 1) * 9 + c) && r > 0;
+            const hasBot = cellSet.has((r + 1) * 9 + c) && r < 8;
+            const hasLeft = cellSet.has(r * 9 + (c - 1)) && c > 0;
+            const hasRight = cellSet.has(r * 9 + (c + 1)) && c < 8;
+
+            const x0 = c * CELL + (hasLeft ? 0 : INSET);
+            const x1 = (c + 1) * CELL - (hasRight ? 0 : INSET);
+            const y0 = r * CELL + (hasTop ? 0 : INSET);
+            const y1 = (r + 1) * CELL - (hasBot ? 0 : INSET);
+
+            if (!hasTop) dParts.push(`M${x0},${y0}L${x1},${y0}`);
+            if (!hasBot) dParts.push(`M${x0},${y1}L${x1},${y1}`);
+            if (!hasLeft) dParts.push(`M${x0},${y0}L${x0},${y1}`);
+            if (!hasRight) dParts.push(`M${x1},${y0}L${x1},${y1}`);
+
+            // Inner concave corner stitching for L, T, and U shapes
+            if (hasTop && hasLeft && !cellSet.has((r - 1) * 9 + (c - 1))) {
+              const cx = c * CELL + INSET, cy = r * CELL + INSET;
+              dParts.push(`M${c * CELL},${cy}L${cx},${cy}L${cx},${r * CELL}`);
+            }
+            if (hasTop && hasRight && !cellSet.has((r - 1) * 9 + (c + 1))) {
+              const cx = (c + 1) * CELL - INSET, cy = r * CELL + INSET;
+              dParts.push(`M${cx},${r * CELL}L${cx},${cy}L${(c + 1) * CELL},${cy}`);
+            }
+            if (hasBot && hasLeft && !cellSet.has((r + 1) * 9 + (c - 1))) {
+              const cx = c * CELL + INSET, cy = (r + 1) * CELL - INSET;
+              dParts.push(`M${c * CELL},${cy}L${cx},${cy}L${cx},${(r + 1) * CELL}`);
+            }
+            if (hasBot && hasRight && !cellSet.has((r + 1) * 9 + (c + 1))) {
+              const cx = (c + 1) * CELL - INSET, cy = (r + 1) * CELL - INSET;
+              dParts.push(`M${cx},${(r + 1) * CELL}L${cx},${cy}L${(c + 1) * CELL},${cy}`);
+            }
+          }
+
+          paths += `<path d="${dParts.join("")}" fill="none" stroke="var(--cage-stroke)" stroke-width="2.15" stroke-dasharray="6 4.2" stroke-linecap="round" />`;
+
+          // Cage sum label knockout using matching pastel or theme cell fill
+          const topLeft = cage.cells[0];
+          const tr = Math.floor(topLeft / 9), tc = topLeft % 9;
+          const lx = tc * CELL + 8, ly = tr * CELL + 8;
+          const w = cage.sum >= 10 ? 31 : 19;
+          const cutoutFill =
+            state.settings.theme === "pastel" && state.puzzle.cageColors
+              ? PASTEL_PALETTE[state.puzzle.cageColors[cid] % PASTEL_PALETTE.length]
+              : "var(--cell-base)";
+
+          labels += `<rect x="${lx - 3}" y="${ly - 3}" width="${w}" height="23" rx="3" fill="${cutoutFill}" />`;
+          labels += `<text x="${lx + 1}" y="${ly + 16}" font-size="21" font-weight="800" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" fill="var(--cage-sum)">${cage.sum}</text>`;
+        });
+
+        // Thick solid 3x3 box divider lines on top of cage borders
+        const boxLines = `
+          <line x1="300" y1="0" x2="300" y2="900" stroke="var(--border-box)" stroke-width="4.2" />
+          <line x1="600" y1="0" x2="600" y2="900" stroke="var(--border-box)" stroke-width="4.2" />
+          <line x1="0" y1="300" x2="900" y2="300" stroke="var(--border-box)" stroke-width="4.2" />
+          <line x1="0" y1="600" x2="900" y2="600" stroke="var(--border-box)" stroke-width="4.2" />
+        `;
+
+        svg.innerHTML = paths + boxLines + labels;
+      }
+
+      function renderBoard() {
+        if (!state.puzzle) return;
+        const cells = document.getElementById("board-grid").children;
+        const sel = state.selected;
+        const sr = Math.floor(sel / 9), sc = sel % 9, sb = boxOf(sel);
+        const selVal = state.playerGrid[sel];
+        const warnSet = getCageWarningSet();
+
+        for (let i = 0; i < 81; i++) {
+          const el = cells[i];
+          const r = Math.floor(i / 9), c = i % 9, b = boxOf(i);
+          const val = state.playerGrid[i];
+          const isWrong = state.settings.checkMistakes && val !== 0 && val !== state.puzzle.solution[i];
+
+          // Base background color (pastel per cage in Pastel mode)
+          el.style.backgroundColor = getBaseCellColor(i);
+
+          el.classList.remove("is-selected", "is-peer", "is-same", "is-error", "is-warn");
+          if (i === sel) el.classList.add("is-selected");
+          if (isWrong) el.classList.add("is-error");
+          else if (warnSet.has(i)) el.classList.add("is-warn");
+          else if (state.settings.highlightSame && selVal !== 0 && val === selVal && i !== sel) {
+            el.classList.add("is-same");
+          } else if (state.settings.highlightPeers && (r === sr || c === sc || b === sb) && i !== sel) {
+            el.classList.add("is-peer");
+          }
+
+          if (val !== 0) {
+            el.innerHTML = `<span class="cell-value${isWrong ? " error" : ""}">${val}</span>`;
+          } else {
+            const mask = state.notes[i];
+            if (mask === 0) {
+              el.innerHTML = "";
+            } else {
+              let html = `<div class="cell-notes">`;
+              for (let d = 1; d <= 9; d++) {
+                const has = (mask & (1 << (d - 1))) !== 0;
+                const match = has && selVal === d && state.settings.highlightSame;
+                html += `<span class="note-digit${match ? " match" : ""}">${has ? d : ""}</span>`;
+              }
+              html += `</div>`;
+              el.innerHTML = html;
+            }
+          }
+        }
+
+        renderCageSVG();
+        renderStatus();
+        renderNumpad();
+      }
+
+      function renderStatus() {
+        const L = t();
+        const mEl = document.getElementById("val-mistakes");
+        mEl.textContent = state.settings.checkMistakes ? `${state.mistakes} / 3` : `${state.mistakes}`;
+        mEl.classList.toggle("danger", state.mistakes >= 2 && state.settings.checkMistakes);
+        document.getElementById("val-score").textContent = state.score;
+        document.getElementById("val-time").textContent = formatTime(state.elapsed);
+        document.getElementById("puzzle-id-text").textContent = `ID: ${state.puzzle ? state.puzzle.id : "------"}`;
+
+        document.getElementById("notes-on-badge").classList.toggle("show", state.notesMode);
+        document.getElementById("btn-notes").classList.toggle("active", state.notesMode);
+
+        document.getElementById("fast-switch").classList.toggle("on", state.fastMode);
+        document.getElementById("fast-icon").setAttribute("fill", state.fastMode ? "var(--accent)" : "#64748b");
+      }
+
+      function renderNumpad() {
+        const counts = new Array(10).fill(9);
+        if (state.puzzle) {
+          for (let i = 0; i < 81; i++) {
+            const v = state.playerGrid[i];
+            if (v >= 1 && v <= 9 && (!state.settings.checkMistakes || v === state.puzzle.solution[i])) {
+              counts[v]--;
+            }
+          }
+        }
+        const pad = document.getElementById("numpad");
+        pad.innerHTML = "";
+        for (let d = 1; d <= 9; d++) {
+          const btn = document.createElement("button");
+          btn.className = "numpad-btn";
+          if (counts[d] <= 0) btn.classList.add("completed");
+          if (state.fastMode && state.fastDigit === d) btn.classList.add("fast-selected");
+          btn.innerHTML = `
+            <span class="numpad-digit">${d}</span>
+            <span class="numpad-count${state.settings.showCounts ? "" : " hidden"}">${Math.max(0, counts[d])}</span>
+          `;
+          btn.addEventListener("click", () => handleDigitTap(d));
+          pad.appendChild(btn);
+        }
+      }
+
+      function renderThemePopover() {
+        const pop = document.getElementById("theme-popover");
+        const L = t();
+        pop.innerHTML = THEMES.map((th) => {
+          const active = state.settings.theme === th ? " active" : "";
+          return `
+            <button class="theme-swatch-btn${active}" data-pick-theme="${th}">
+              <span class="swatch-dot" style="background:${THEME_SWATCHES[th]};"></span>
+              <span>${L.themes[th]}</span>
+            </button>
+          `;
+        }).join("");
+        pop.querySelectorAll("[data-pick-theme]").forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const th = btn.dataset.pickTheme;
+            applyTheme(th);
+            pop.classList.remove("open");
+            if (state.puzzle) renderBoard();
+            showToast(t().themeToast(t().themes[th]));
+          };
+        });
+      }
+
+      /* =========================================================
+       * 9. GAMEPLAY ACTIONS
+       * ========================================================= */
+      function pushUndo() {
+        state.undoStack.push({ grid: state.playerGrid.slice(), notes: state.notes.slice() });
+        if (state.undoStack.length > 60) state.undoStack.shift();
+      }
+
+      function handleCellTap(idx) {
+        if (state.paused || state.finished || state.failed) return;
+        state.selected = idx;
+        if (state.fastMode) applyDigit(idx, state.fastDigit);
+        else { Sound.tap(); renderBoard(); }
+      }
+
+      function handleDigitTap(d) {
+        if (state.paused || state.finished || state.failed) return;
+        if (state.fastMode) {
+          state.fastDigit = d;
+          Sound.tap();
+          renderNumpad();
+          return;
+        }
+        applyDigit(state.selected, d);
+      }
+
+      function pulseCells(indices) {
+        const cells = document.getElementById("board-grid").children;
+        indices.forEach((i) => {
+          const el = cells[i];
+          el.classList.remove("unit-pulse");
+          void el.offsetWidth;
+          el.classList.add("unit-pulse");
+        });
+      }
+
+      function checkCompletions(idx) {
+        const sol = state.puzzle.solution;
+        const g = state.playerGrid;
+        let bonus = 0;
+
+        const cage = state.puzzle.cages[state.cageOf[idx]];
+        if (cage.cells.every((i) => g[i] === sol[i])) { bonus += cage.cells.length * 40; pulseCells(cage.cells); }
+
+        const r = Math.floor(idx / 9);
+        const rowCells = Array.from({ length: 9 }, (_, c) => r * 9 + c);
+        if (rowCells.every((i) => g[i] === sol[i])) { bonus += 150; pulseCells(rowCells); }
+
+        const c = idx % 9;
+        const colCells = Array.from({ length: 9 }, (_, rr) => rr * 9 + c);
+        if (colCells.every((i) => g[i] === sol[i])) { bonus += 150; pulseCells(colCells); }
+
+        const br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+        const boxCells = [];
+        for (let dr = 0; dr < 3; dr++) for (let dc = 0; dc < 3; dc++) boxCells.push((br + dr) * 9 + (bc + dc));
+        if (boxCells.every((i) => g[i] === sol[i])) { bonus += 150; pulseCells(boxCells); }
+
+        if (bonus > 0) {
+          state.score += bonus;
+          Sound.complete();
+        }
+      }
+
+      function clearPeerNotes(idx, d) {
+        const bit = ~(1 << (d - 1));
+        const r = Math.floor(idx / 9), c = idx % 9, b = boxOf(idx), cid = state.cageOf[idx];
+        for (let i = 0; i < 81; i++) {
+          if (state.playerGrid[i] !== 0) continue;
+          const ir = Math.floor(i / 9), ic = i % 9;
+          if (ir === r || ic === c || boxOf(i) === b || state.cageOf[i] === cid) {
+            state.notes[i] &= bit;
+          }
+        }
+      }
+
+      function applyDigit(idx, d) {
+        if (state.paused || state.finished || state.failed) return;
+        const cur = state.playerGrid[idx];
+        const truth = state.puzzle.solution[idx];
+
+        if (state.checkMistakesLocked && cur === truth) { renderBoard(); return; }
+        if (state.settings.checkMistakes && cur === truth) { renderBoard(); return; }
+
+        if (state.notesMode) {
+          pushUndo();
+          state.notes[idx] ^= 1 << (d - 1);
+          Sound.tap();
+          renderBoard();
+          saveGame();
+          return;
+        }
+
+        pushUndo();
+        if (cur === d) {
+          state.playerGrid[idx] = 0;
+          Sound.erase();
+          renderBoard();
+          saveGame();
+          return;
+        }
+
+        state.playerGrid[idx] = d;
+        state.notes[idx] = 0;
+
+        if (!state.settings.checkMistakes) {
+          Sound.place();
+          if (state.settings.autoRemoveNotes) clearPeerNotes(idx, d);
+          checkWin();
+          renderBoard();
+          saveGame();
+          return;
+        }
+
+        if (d === truth) {
+          state.streakBonus = Math.min(state.streakBonus + 10, 100);
+          state.score += 100 + state.streakBonus;
+          Sound.place();
+          if (state.settings.autoRemoveNotes) clearPeerNotes(idx, d);
+          checkCompletions(idx);
+          checkWin();
+        } else {
+          state.streakBonus = 0;
+          state.mistakes++;
+          Sound.error();
+          const cellEl = document.getElementById("board-grid").children[idx];
+          if (cellEl) {
+            cellEl.classList.remove("anim-shake");
+            void cellEl.offsetWidth;
+            cellEl.classList.add("anim-shake");
+          }
+          if (state.mistakes >= 3) {
+            state.failed = true;
+            stopTimer();
+            showGameOverModal();
+          }
+        }
+        renderBoard();
+        saveGame();
+      }
+
+      function checkWin() {
+        for (let i = 0; i < 81; i++) {
+          if (state.playerGrid[i] !== state.puzzle.solution[i]) return;
+        }
+        state.finished = true;
+        stopTimer();
+        Sound.win();
+        state.stats.completed++;
+        state.stats.streak++;
+        if (state.stats.bestTime === null || state.elapsed < state.stats.bestTime) {
+          state.stats.bestTime = state.elapsed;
+        }
+        saveStats();
+        saveGame();
+        setTimeout(showWinModal, 320);
+      }
+
+      function handleUndo() {
+        if (state.paused || state.finished || state.failed || !state.undoStack.length) return;
+        const snap = state.undoStack.pop();
+        state.playerGrid = snap.grid;
+        state.notes = snap.notes;
+        Sound.tap();
+        renderBoard();
+        saveGame();
+      }
+
+      function handleErase() {
+        if (state.paused || state.finished || state.failed) return;
+        const idx = state.selected;
+        if (state.settings.checkMistakes && state.playerGrid[idx] === state.puzzle.solution[idx]) return;
+        if (state.playerGrid[idx] === 0 && state.notes[idx] === 0) return;
+        pushUndo();
+        state.playerGrid[idx] = 0;
+        state.notes[idx] = 0;
+        Sound.erase();
+        renderBoard();
+        saveGame();
+      }
+
+      function restartCurrentPuzzle() {
+        if (!state.puzzle) return;
+        closeModal();
+        state.playerGrid = new Array(81).fill(0);
+        state.notes = new Array(81).fill(0);
+        state.undoStack = [];
+        state.mistakes = 0;
+        state.score = 0;
+        state.streakBonus = 0;
+        state.elapsed = 0;
+        state.paused = false;
+        state.finished = false;
+        state.failed = false;
+        document.getElementById("pause-overlay").classList.remove("open");
+        renderBoard();
+        saveGame();
+        startTimer();
+      }
+
+      function startNewLevel(customId = null) {
+        closeModal();
+        const id = customId !== null ? Math.max(1, Math.floor(customId)) : Math.floor(100000 + Math.random() * 899999);
+        stopTimer();
+
+        // Only show loading spinner if generation takes longer than 120ms
+        clearTimeout(loadingTimer);
+        loadingTimer = setTimeout(() => {
+          document.getElementById("loading-overlay").classList.add("open");
+        }, 120);
+
+        setTimeout(() => {
+          const puzzle = generateUniquePuzzle(id);
+          clearTimeout(loadingTimer);
+          document.getElementById("loading-overlay").classList.remove("open");
+
+          state.puzzle = puzzle;
+          rebuildCageOf();
+          state.playerGrid = new Array(81).fill(0);
+          state.notes = new Array(81).fill(0);
+          state.undoStack = [];
+          state.selected = 0;
+          state.mistakes = 0;
+          state.score = 0;
+          state.streakBonus = 0;
+          state.elapsed = 0;
+          state.paused = false;
+          state.finished = false;
+          state.failed = false;
+          document.getElementById("pause-overlay").classList.remove("open");
+          renderBoard();
+          saveGame();
+          startTimer();
+          showToast(t().levelLoaded(id));
+        }, 16);
+      }
+
+      function togglePause() {
+        if (state.finished || state.failed) return;
+        state.paused = !state.paused;
+        document.getElementById("pause-overlay").classList.toggle("open", state.paused);
+      }
+
+      function startTimer() {
+        stopTimer();
+        timerHandle = setInterval(() => {
+          if (!state.paused && !state.finished && !state.failed) {
+            state.elapsed++;
+            document.getElementById("val-time").textContent = formatTime(state.elapsed);
+            if (state.elapsed % 5 === 0) saveGame();
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        if (timerHandle) clearInterval(timerHandle);
+        timerHandle = null;
+      }
+
+      /* =========================================================
+       * 10. MODALS (Dynamic & Live-Translating)
+       * ========================================================= */
+      function openModal(type, html) {
+        state.activeModal = type;
+        const root = document.getElementById("modal-root");
+        root.className = "modal-backdrop open";
+        root.innerHTML = `<div class="modal-card">${html}</div>`;
+        root.onclick = (e) => { if (e.target === root) closeModal(); };
+      }
+
+      function closeModal() {
+        state.activeModal = null;
+        const root = document.getElementById("modal-root");
+        root.className = "modal-backdrop";
+        root.innerHTML = "";
+      }
+
+      function refreshOpenModal() {
+        if (state.activeModal === "menu") showMenuModal();
+        else if (state.activeModal === "settings") showSettingsModal();
+        else if (state.activeModal === "rules") showRulesModal();
+        else if (state.activeModal === "customId") showCustomIdModal();
+        else if (state.activeModal === "win") showWinModal();
+        else if (state.activeModal === "gameover") showGameOverModal();
+      }
+
+      function showMenuModal() {
+        const L = t();
+        openModal("menu", `
+          <div class="modal-head">
+            <h2 class="modal-title">${L.menuTitle}</h2>
+            <button class="modal-close" id="m-close">×</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <button id="m-new" class="btn-primary">${L.newPuzzle}</button>
+            <button id="m-restart" class="btn-secondary">${L.restartPuzzle}</button>
+            <button id="m-id" class="btn-secondary">${L.customIdBtn}</button>
+            <button id="m-rules" class="btn-secondary">${L.howToPlay}</button>
+          </div>
+          <div class="stats-grid">
+            <div><div class="stat-num">${state.stats.completed}</div><div class="stat-lbl">${L.statCompleted}</div></div>
+            <div><div class="stat-num">${state.stats.bestTime !== null ? formatTime(state.stats.bestTime) : "--:--"}</div><div class="stat-lbl">${L.statBest}</div></div>
+            <div><div class="stat-num">${state.stats.streak}</div><div class="stat-lbl">${L.statStreak}</div></div>
+          </div>
+        `);
+        document.getElementById("m-close").onclick = closeModal;
+        document.getElementById("m-new").onclick = () => startNewLevel();
+        document.getElementById("m-restart").onclick = restartCurrentPuzzle;
+        document.getElementById("m-id").onclick = showCustomIdModal;
+        document.getElementById("m-rules").onclick = showRulesModal;
+      }
+
+      function showCustomIdModal() {
+        const L = t();
+        openModal("customId", `
+          <div class="modal-head">
+            <h2 class="modal-title">${L.idLabel}</h2>
+            <button class="modal-close" id="cid-close">×</button>
+          </div>
+          <input id="custom-id-input" class="input-field" type="number" min="1" max="99999999" value="${state.puzzle ? state.puzzle.id : 123456}" />
+          <div class="btn-row">
+            <button id="cid-copy" class="btn-secondary">${L.copyId}</button>
+            <button id="cid-go" class="btn-primary">${L.loadId}</button>
+          </div>
+        `);
+        document.getElementById("cid-close").onclick = closeModal;
+        document.getElementById("cid-copy").onclick = () => {
+          const inp = document.getElementById("custom-id-input");
+          inp.select();
+          document.execCommand("copy");
+          showToast(t().copiedId(inp.value));
+        };
+        document.getElementById("cid-go").onclick = () => {
+          const val = parseInt(document.getElementById("custom-id-input").value, 10);
+          if (!val || val < 1) { showToast(t().invalidId); return; }
+          startNewLevel(val);
+        };
+      }
+
+      function showRulesModal() {
+        const L = t();
+        openModal("rules", `
+          <div class="modal-head">
+            <h2 class="modal-title">${L.rulesTitle}</h2>
+            <button class="modal-close" id="r-close">×</button>
+          </div>
+          <div class="rules-box" style="margin-top:0;">${L.rulesBody}</div>
+          <button id="r-ok" class="btn-primary" style="margin-top:14px;">${L.gotIt}</button>
+        `);
+        document.getElementById("r-close").onclick = closeModal;
+        document.getElementById("r-ok").onclick = closeModal;
+      }
+
+      function showSettingsModal() {
+        const L = t();
+        const toggleRow = (key, label) => `
+          <button class="setting-row" data-toggle="${key}">
+            <span>${label}</span>
+            <div class="switch-track ${state.settings[key] ? "on" : ""}"><div class="switch-thumb"></div></div>
+          </button>
+        `;
+        const enAct = state.lang === "en" ? " active" : "";
+        const zhAct = state.lang === "zh-TW" ? " active" : "";
+
+        openModal("settings", `
+          <div class="modal-head">
+            <h2 class="modal-title">${L.settingsTitle}</h2>
+            <button class="modal-close" id="s-close">×</button>
+          </div>
+
+          <div class="setting-row">
+            <span>${L.langLabel}</span>
+            <div class="segmented">
+              <button class="seg-btn${enAct}" data-lang="en">EN</button>
+              <button class="seg-btn${zhAct}" data-lang="zh-TW">繁中</button>
+            </div>
+          </div>
+
+          <div style="padding-top:10px;">
+            <div style="font-size:13px;font-weight:600;color:var(--text-muted);">${L.themeLabel}</div>
+            <div class="theme-grid">
+              ${THEMES.map((th) => `
+                <button class="theme-swatch-btn${state.settings.theme === th ? " active" : ""}" data-s-theme="${th}">
+                  <span class="swatch-dot" style="background:${THEME_SWATCHES[th]};"></span>
+                  <span>${L.themes[th]}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            ${toggleRow("sound", L.setSound)}
+            ${toggleRow("highlightSame", L.setHighlightSame)}
+            ${toggleRow("highlightPeers", L.setHighlightPeers)}
+            ${toggleRow("autoRemoveNotes", L.setAutoNotes)}
+            ${toggleRow("showCounts", L.setShowCounts)}
+            ${toggleRow("showCageWarnings", L.setCageWarnings)}
+            ${toggleRow("checkMistakes", L.setCheckMistakes)}
+          </div>
+
+          <div style="margin-top:12px;">
+            <div style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:6px;">${L.idLabel}</div>
+            <div class="btn-row" style="margin-top:0;">
+              <input id="s-id-input" class="input-field" type="number" min="1" max="99999999" value="${state.puzzle ? state.puzzle.id : 123456}" />
+              <button id="s-id-load" class="btn-primary" style="width:auto;padding:0 18px;flex-shrink:0;">${L.loadId}</button>
+            </div>
+          </div>
+
+          <div class="rules-box">
+            <div style="font-weight:800;margin-bottom:6px;">${L.rulesTitle}</div>
+            ${L.rulesBody}
+          </div>
+        `);
+
+        document.getElementById("s-close").onclick = closeModal;
+        document.querySelectorAll("[data-lang]").forEach((btn) => {
+          btn.onclick = () => setLanguage(btn.dataset.lang);
+        });
+        document.querySelectorAll("[data-s-theme]").forEach((btn) => {
+          btn.onclick = () => {
+            applyTheme(btn.dataset.sTheme);
+            if (state.puzzle) renderBoard();
+            showSettingsModal();
+          };
+        });
+        document.querySelectorAll("[data-toggle]").forEach((btn) => {
+          btn.onclick = () => {
+            const key = btn.dataset.toggle;
+            state.settings[key] = !state.settings[key];
+            saveSettings();
+            renderBoard();
+            showSettingsModal();
+          };
+        });
+        document.getElementById("s-id-load").onclick = () => {
+          const val = parseInt(document.getElementById("s-id-input").value, 10);
+          if (!val || val < 1) { showToast(t().invalidId); return; }
+          startNewLevel(val);
+        };
+      }
+
+      function showWinModal() {
+        const L = t();
+        openModal("win", `
+          <div style="text-align:center;">
+            <div style="font-size:38px;margin-bottom:4px;">🎉</div>
+            <h2 class="modal-title" style="font-size:21px;margin-bottom:4px;">${L.winTitle}</h2>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">ID: ${state.puzzle.id}</div>
+            <div class="stats-grid" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:16px;">
+              <div style="background:var(--bg-surface);padding:10px 6px;border-radius:12px;">
+                <div class="stat-num">${formatTime(state.elapsed)}</div>
+                <div class="stat-lbl">${L.time}</div>
+              </div>
+              <div style="background:var(--bg-surface);padding:10px 6px;border-radius:12px;">
+                <div class="stat-num">${state.score}</div>
+                <div class="stat-lbl">${L.score}</div>
+              </div>
+              <div style="background:var(--bg-surface);padding:10px 6px;border-radius:12px;">
+                <div class="stat-num">${state.mistakes}</div>
+                <div class="stat-lbl">${L.mistakes}</div>
+              </div>
+            </div>
+            <button id="win-new" class="btn-primary">${L.newPuzzleShort}</button>
+          </div>
+        `);
+        document.getElementById("win-new").onclick = () => startNewLevel();
+      }
+
+      function showGameOverModal() {
+        const L = t();
+        state.stats.streak = 0;
+        saveStats();
+        openModal("gameover", `
+          <div style="text-align:center;">
+            <h2 class="modal-title" style="color:var(--digit-error);margin-bottom:6px;">${L.gameOverTitle}</h2>
+            <p style="font-size:13.5px;color:var(--text-muted);margin:0 0 18px;">${L.gameOverDesc(state.puzzle.id)}</p>
+            <div class="btn-row">
+              <button id="go-retry" class="btn-secondary">${L.tryAgain}</button>
+              <button id="go-new" class="btn-primary">${L.newPuzzleShort}</button>
+            </div>
+          </div>
+        `);
+        document.getElementById("go-retry").onclick = restartCurrentPuzzle;
+        document.getElementById("go-new").onclick = () => startNewLevel();
+      }
+
+      /* =========================================================
+       * 11. EVENT BINDINGS & INIT
+       * ========================================================= */
+      function bindEvents() {
+        const pop = document.getElementById("theme-popover");
+
+        document.getElementById("btn-menu").onclick = showMenuModal;
+        document.getElementById("btn-lang").onclick = () => {
+          setLanguage(state.lang === "en" ? "zh-TW" : "en");
+          Sound.tap();
+        };
+        document.getElementById("btn-pause").onclick = togglePause;
+        document.getElementById("btn-resume").onclick = togglePause;
+        document.getElementById("btn-pause-restart").onclick = restartCurrentPuzzle;
+        document.getElementById("btn-theme").onclick = (e) => {
+          e.stopPropagation();
+          renderThemePopover();
+          pop.classList.toggle("open");
+        };
+        document.addEventListener("click", (e) => {
+          if (!pop.contains(e.target) && e.target.id !== "btn-theme") {
+            pop.classList.remove("open");
+          }
+        });
+        document.getElementById("btn-settings").onclick = showSettingsModal;
+        document.getElementById("btn-puzzle-id").onclick = showCustomIdModal;
+        document.getElementById("btn-fast-input").onclick = () => {
+          state.fastMode = !state.fastMode;
+          Sound.tap();
+          renderStatus();
+          renderNumpad();
+          showToast(state.fastMode ? t().fastOn : t().fastOff);
+        };
+        document.getElementById("btn-undo").onclick = handleUndo;
+        document.getElementById("btn-erase").onclick = handleErase;
+        document.getElementById("btn-notes").onclick = () => {
+          state.notesMode = !state.notesMode;
+          Sound.tap();
+          renderStatus();
+        };
+
+        window.addEventListener("keydown", (e) => {
+          if (state.activeModal) {
+            if (e.key === "Escape") closeModal();
+            return;
+          }
+          const k = e.key;
+          if (k === " ") {
+            e.preventDefault();
+            togglePause();
+            return;
+          }
+          if (state.paused) return;
+          if (k >= "1" && k <= "9") {
+            handleDigitTap(parseInt(k, 10));
+          } else if (k === "Backspace" || k === "Delete" || k === "0") {
+            handleErase();
+          } else if (k.toLowerCase() === "n" || k.toLowerCase() === "p") {
+            state.notesMode = !state.notesMode;
+            Sound.tap();
+            renderStatus();
+          } else if (k.toLowerCase() === "z" && (e.ctrlKey || e.metaKey || !e.shiftKey)) {
+            e.preventDefault();
+            handleUndo();
+          } else {
+            let r = Math.floor(state.selected / 9);
+            let c = state.selected % 9;
+            if (k === "ArrowUp" || k.toLowerCase() === "w") r = (r + 8) % 9;
+            else if (k === "ArrowDown" || k.toLowerCase() === "s") r = (r + 1) % 9;
+            else if (k === "ArrowLeft" || k.toLowerCase() === "a") c = (c + 8) % 9;
+            else if (k === "ArrowRight" || k.toLowerCase() === "d") c = (c + 1) % 9;
+            else return;
+            e.preventDefault();
+            state.selected = r * 9 + c;
+            renderBoard();
+          }
+        });
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        buildBoardDOM();
+        renderThemePopover();
+        bindEvents();
+        const loaded = loadStorage();
+        if (loaded) {
+          renderBoard();
+          if (!state.finished && !state.failed) startTimer();
+        } else {
+          startNewLevel();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
