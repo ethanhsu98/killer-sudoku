@@ -2,7 +2,11 @@
 <html lang="en" data-theme="pastel">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#f4f3f0" />
   <title>Killer Sudoku</title>
   <style>
     /* =========================================================
@@ -156,11 +160,14 @@
     html, body {
       margin: 0;
       padding: 0;
-      height: 100%;
+      min-height: 100%;
       background: var(--bg-page);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       transition: background-color 0.22s ease, color 0.22s ease;
+      overscroll-behavior-y: contain;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
     }
 
     button, input {
@@ -174,27 +181,40 @@
       padding: 0;
       cursor: pointer;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
 
     .app-shell {
       width: 100%;
       max-width: 560px;
       min-height: 100vh;
+      min-height: 100svh;
       min-height: 100dvh;
       margin: 0 auto;
       background: var(--bg-app);
       box-shadow: var(--shadow-app);
       display: flex;
       flex-direction: column;
-      padding: 8px 12px 18px;
+      padding:
+        max(6px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(14px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
       position: relative;
       user-select: none;
+      -webkit-user-select: none;
       overflow-x: hidden;
     }
 
     @media (min-width: 540px) {
       .app-shell {
-        padding: 12px 20px 22px;
+        padding:
+          max(12px, env(safe-area-inset-top))
+          max(20px, env(safe-area-inset-right))
+          max(22px, env(safe-area-inset-bottom))
+          max(20px, env(safe-area-inset-left));
       }
     }
 
@@ -205,27 +225,33 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 44px;
+      gap: 6px;
+      min-height: 44px;
       position: relative;
     }
 
     .top-group {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
+      min-width: 0;
     }
 
     .app-title {
-      font-size: 16px;
+      font-size: clamp(14px, 4vw, 17px);
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text-main);
       margin-left: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .icon-btn {
       width: 36px;
       height: 36px;
+      flex-shrink: 0;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
@@ -239,7 +265,8 @@
 
     .lang-pill {
       height: 28px;
-      padding: 0 10px;
+      padding: 0 9px;
+      flex-shrink: 0;
       border-radius: 9999px;
       font-size: 11px;
       font-weight: 700;
@@ -249,11 +276,18 @@
       color: var(--text-main);
       transition: border-color 0.15s ease, color 0.15s ease;
       margin-right: 2px;
+      white-space: nowrap;
     }
 
     .lang-pill:hover {
       border-color: var(--accent);
       color: var(--accent);
+    }
+
+    @media (max-width: 360px) {
+      .icon-btn { width: 32px; height: 32px; }
+      .lang-pill { padding: 0 7px; font-size: 10px; }
+      .app-title { font-size: 13.5px; }
     }
 
     /* Theme Swatch Popover */
@@ -345,8 +379,14 @@
      * ========================================================= */
     .board-container {
       width: 100%;
-      max-width: 520px;
+      max-width: min(100%, 540px);
       margin: 0 auto;
+    }
+
+    .controls-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
     }
 
     .board-wrapper {
@@ -357,6 +397,8 @@
       border-radius: 4px;
       overflow: hidden;
       background: var(--cell-base);
+      container-type: inline-size;
+      margin: 0 auto;
     }
 
     .board-grid {
@@ -379,6 +421,8 @@
       border-bottom: 1px solid var(--border-inner);
       background-color: var(--cell-base);
       transition: background-color 0.08s ease;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
     }
 
     .cell.no-right { border-right: none; }
@@ -415,12 +459,13 @@
     .cell-value {
       position: relative;
       z-index: 4;
-      font-size: clamp(19px, 5.8vw, 31px);
+      font-size: clamp(18px, 5.8vw, 34px);
+      font-size: clamp(16px, 6.2cqi, 42px);
       font-weight: 600;
       line-height: 1;
       color: var(--digit-color);
       pointer-events: none;
-      margin-top: 6px;
+      margin-top: 12%;
     }
 
     .cell-value.error {
@@ -430,7 +475,7 @@
 
     .cell-notes {
       position: absolute;
-      inset: 16px 3px 3px 3px;
+      inset: 29% 5% 5% 5%;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
@@ -438,17 +483,12 @@
       z-index: 4;
     }
 
-    @media (min-width: 480px) {
-      .cell-notes {
-        inset: 18px 4px 4px 4px;
-      }
-    }
-
     .note-digit {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(8px, 2.15vw, 11.5px);
+      font-size: clamp(7px, 2.05vw, 12px);
+      font-size: clamp(6.5px, 2.15cqi, 14px);
       font-weight: 600;
       color: var(--note-color);
       line-height: 1;
@@ -678,7 +718,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 9px 0 7px;
+      min-height: 46px;
+      padding: 8px 0 6px;
       border-radius: 11px;
       background: var(--pad-bg);
       border: 1px solid var(--pad-border);
@@ -701,7 +742,7 @@
     .numpad-btn.completed { opacity: 0.28; }
 
     .numpad-digit {
-      font-size: clamp(20px, 5.8vw, 27px);
+      font-size: clamp(19px, 5.5vw, 27px);
       font-weight: 600;
       line-height: 1.05;
     }
@@ -756,7 +797,11 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
       z-index: 60;
     }
 
@@ -764,7 +809,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       background: var(--bg-elevated);
       color: var(--text-main);
       border-radius: 20px;
@@ -773,6 +818,8 @@
       box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28);
       max-height: 88dvh;
       overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
 
     .modal-head {
@@ -789,8 +836,8 @@
     }
 
     .modal-close {
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 9999px;
       font-size: 22px;
       line-height: 1;
@@ -876,7 +923,7 @@
       border: 1.5px solid var(--border-ui);
       background: var(--bg-surface);
       color: var(--text-main);
-      font-size: 15px;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
       font-weight: 600;
       outline: none;
     }
@@ -905,7 +952,7 @@
 
     .toast {
       position: fixed;
-      bottom: 92px;
+      bottom: max(20px, calc(env(safe-area-inset-bottom) + 18px));
       left: 50%;
       transform: translateX(-50%);
       background: var(--toast-bg);
@@ -919,13 +966,162 @@
       opacity: 0;
       transition: opacity 0.2s ease;
       white-space: nowrap;
-      max-width: 92vw;
+      max-width: calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));
       overflow: hidden;
       text-overflow: ellipsis;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
     }
 
     .toast.show { opacity: 1; }
+
+    /* =========================================================
+     * 10. RESPONSIVE LAYOUTS (Short Phones, Landscape, iPad)
+     * ========================================================= */
+
+    /* Small / short portrait phones (e.g. iPhone SE, small Android) */
+    @media (orientation: portrait) and (max-height: 740px) {
+      .status-bar { margin: 4px 2px 6px; }
+      .board-wrapper {
+        max-width: min(100%, calc(100dvh - 255px));
+      }
+      .meta-row { margin-top: 8px; }
+      .action-bar { margin-top: 8px; }
+      .action-btn { padding: 6px 8px; gap: 3px; }
+      .numpad { margin-top: 8px; gap: 4px; }
+      .numpad-btn { min-height: 44px; padding: 6px 0 5px; }
+    }
+
+    /* Ultra-narrow phones (320px–359px) */
+    @media (max-width: 359px) {
+      .numpad { gap: 3px; }
+      .numpad-btn { border-radius: 8px; }
+      .numpad-digit { font-size: 18px; }
+      .numpad-count { font-size: 10px; }
+      .status-val { font-size: 13px; }
+      .fast-toggle { font-size: 11px; gap: 5px; }
+      .id-btn { font-size: 11.5px; }
+      .unique-pill { font-size: 9.5px; padding: 2px 5px; }
+    }
+
+    /* iPad & tablet portrait (e.g. iPad Mini 744x1133, iPad Air/Pro 820-1024 wide) */
+    @media (min-width: 700px) and (min-height: 760px) and (orientation: portrait) {
+      .app-shell {
+        max-width: 720px;
+        justify-content: center;
+      }
+      .top-bar { min-height: 50px; }
+      .app-title { font-size: 20px; }
+      .status-bar { margin: 10px 4px 14px; }
+      .status-label { font-size: 12px; }
+      .status-val { font-size: 17px; }
+      .board-container {
+        max-width: min(100%, 660px, calc(100dvh - 300px));
+      }
+      .meta-row { margin-top: 14px; font-size: 14px; }
+      .id-btn { font-size: 14px; }
+      .unique-pill { font-size: 11.5px; padding: 3px 9px; }
+      .fast-toggle { font-size: 13.5px; }
+      .action-bar { max-width: 440px; margin-top: 18px; }
+      .action-btn { padding: 11px 14px; }
+      .action-label { font-size: 13.5px; }
+      .numpad { gap: 9px; margin-top: 18px; }
+      .numpad-btn { min-height: 60px; padding: 12px 0 9px; border-radius: 13px; }
+      .numpad-digit { font-size: 28px; }
+      .numpad-count { font-size: 12px; }
+    }
+
+    /* Landscape phones (short height: board left, controls + 3x3 numpad right) */
+    @media (orientation: landscape) and (max-height: 600px) {
+      .app-shell {
+        max-width: 100%;
+        justify-content: center;
+        padding:
+          max(4px, env(safe-area-inset-top))
+          max(14px, env(safe-area-inset-right))
+          max(6px, env(safe-area-inset-bottom))
+          max(14px, env(safe-area-inset-left));
+      }
+      .top-bar { min-height: 36px; }
+      .status-bar { margin: 2px 2px 6px; }
+      .status-label { font-size: 10px; }
+      .status-val { font-size: 12.5px; }
+      .board-container {
+        max-width: 100%;
+        display: grid;
+        grid-template-columns: auto minmax(210px, 280px);
+        gap: 16px;
+        align-items: center;
+        justify-content: center;
+      }
+      .board-wrapper {
+        width: min(calc(100dvh - 102px), 56vw);
+        height: min(calc(100dvh - 102px), 56vw);
+      }
+      .controls-panel {
+        justify-content: center;
+        gap: 8px;
+      }
+      .meta-row { margin-top: 0; font-size: 11.5px; }
+      .action-bar { margin-top: 0; max-width: 100%; gap: 6px; }
+      .action-btn { padding: 6px 6px; gap: 3px; }
+      .action-label { font-size: 11.5px; }
+      .numpad {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin-top: 0;
+      }
+      .numpad-btn {
+        min-height: 44px;
+        padding: 6px 0 4px;
+      }
+      .numpad-digit { font-size: 20px; }
+    }
+
+    /* iPad & tablet landscape (board left, controls + 3x3 numpad right) */
+    @media (orientation: landscape) and (min-width: 760px) and (min-height: 601px) {
+      .app-shell {
+        max-width: 1180px;
+        justify-content: center;
+      }
+      .top-bar { min-height: 48px; }
+      .app-title { font-size: 20px; }
+      .status-bar { margin: 6px 4px 12px; }
+      .status-label { font-size: 12px; }
+      .status-val { font-size: 16px; }
+      .board-container {
+        max-width: 100%;
+        display: grid;
+        grid-template-columns: auto minmax(260px, 340px);
+        gap: clamp(20px, 3vw, 40px);
+        align-items: center;
+        justify-content: center;
+      }
+      .board-wrapper {
+        width: min(calc(100dvh - 150px), 62vw, 700px);
+        height: min(calc(100dvh - 150px), 62vw, 700px);
+      }
+      .controls-panel {
+        justify-content: center;
+        gap: 18px;
+      }
+      .meta-row { margin-top: 0; font-size: 13.5px; }
+      .id-btn { font-size: 13.5px; }
+      .action-bar { margin-top: 0; max-width: 100%; gap: 10px; }
+      .action-btn { padding: 12px 10px; }
+      .action-label { font-size: 13px; }
+      .numpad {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 0;
+      }
+      .numpad-btn {
+        min-height: 68px;
+        padding: 12px 0 10px;
+        border-radius: 14px;
+      }
+      .numpad-digit { font-size: 28px; }
+      .numpad-count { font-size: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -1018,58 +1214,61 @@
         </div>
       </div>
 
-      <!-- Puzzle ID & Fast-Input Row -->
-      <div class="meta-row">
-        <div class="id-group">
-          <button id="btn-puzzle-id" class="id-btn" title="Copy or change Puzzle ID">
-            <span id="puzzle-id-text">ID: ------</span>
+      <!-- Controls Panel (stacks below board in portrait, sits beside board in landscape) -->
+      <div class="controls-panel">
+        <!-- Puzzle ID & Fast-Input Row -->
+        <div class="meta-row">
+          <div class="id-group">
+            <button id="btn-puzzle-id" class="id-btn" title="Copy or change Puzzle ID">
+              <span id="puzzle-id-text">ID: ------</span>
+            </button>
+            <span id="unique-pill" class="unique-pill">✓ Unique</span>
+          </div>
+
+          <button id="btn-fast-input" class="fast-toggle" aria-label="Toggle Fast Input">
+            <span id="lbl-fast">Fast Input</span>
+            <div id="fast-switch" class="switch-track">
+              <div class="switch-thumb">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="#64748b" id="fast-icon">
+                  <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
+                </svg>
+              </div>
+            </div>
           </button>
-          <span id="unique-pill" class="unique-pill">✓ Unique</span>
         </div>
 
-        <button id="btn-fast-input" class="fast-toggle" aria-label="Toggle Fast Input">
-          <span id="lbl-fast">Fast Input</span>
-          <div id="fast-switch" class="switch-track">
-            <div class="switch-thumb">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="#64748b" id="fast-icon">
-                <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
-              </svg>
-            </div>
-          </div>
-        </button>
+        <!-- EXACTLY 3 Clean Centered Action Buttons: Undo, Erase, Notes -->
+        <div class="action-bar">
+          <button id="btn-undo" class="action-btn">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 14L4 9l5-5" />
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+            </svg>
+            <span id="lbl-undo" class="action-label">Undo</span>
+          </button>
+
+          <button id="btn-erase" class="action-btn">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />
+              <path d="M22 21H7" />
+              <path d="m5 11 9 9" />
+            </svg>
+            <span id="lbl-erase" class="action-label">Erase</span>
+          </button>
+
+          <button id="btn-notes" class="action-btn">
+            <span id="notes-on-badge" class="notes-on-badge">ON</span>
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+              <path d="m15 5 4 4" />
+            </svg>
+            <span id="lbl-notes" class="action-label">Notes</span>
+          </button>
+        </div>
+
+        <!-- Number Pad 1-9 -->
+        <div id="numpad" class="numpad"></div>
       </div>
-
-      <!-- EXACTLY 3 Clean Centered Action Buttons: Undo, Erase, Notes -->
-      <div class="action-bar">
-        <button id="btn-undo" class="action-btn">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 14L4 9l5-5" />
-            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
-          </svg>
-          <span id="lbl-undo" class="action-label">Undo</span>
-        </button>
-
-        <button id="btn-erase" class="action-btn">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />
-            <path d="M22 21H7" />
-            <path d="m5 11 9 9" />
-          </svg>
-          <span id="lbl-erase" class="action-label">Erase</span>
-        </button>
-
-        <button id="btn-notes" class="action-btn">
-          <span id="notes-on-badge" class="notes-on-badge">ON</span>
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-            <path d="m15 5 4 4" />
-          </svg>
-          <span id="lbl-notes" class="action-label">Notes</span>
-        </button>
-      </div>
-
-      <!-- Number Pad 1-9 -->
-      <div id="numpad" class="numpad"></div>
     </div>
   </div>
 
@@ -1920,6 +2119,11 @@
         if (!THEMES.includes(theme)) theme = "pastel";
         state.settings.theme = theme;
         document.documentElement.setAttribute("data-theme", theme);
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          const colors = { pastel: "#f4f3f0", light: "#ffffff", paper: "#f8f3e8", dark: "#111827" };
+          themeMeta.setAttribute("content", colors[theme] || "#f4f3f0");
+        }
         saveSettings();
         renderThemePopover();
       }
