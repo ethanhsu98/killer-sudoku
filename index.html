@@ -1128,10 +1128,15 @@
 
       <!-- Controls Panel (stacks below board in portrait, sits beside board in landscape) -->
       <div class="controls-panel">
-        <!-- Under-Board Bar: ID + Fast Input -->
+        <!-- Under-Board Bar: ID + Hint + Fast Input -->
         <div class="meta-row">
           <button id="btn-puzzle-id" class="id-btn" title="Copy or jump to Puzzle ID">
             <span id="puzzle-id-text">ID: 482913</span>
+          </button>
+
+          <button id="btn-hint" class="hint-pill" aria-label="Use Hint">
+            <span aria-hidden="true">💡</span>
+            <span id="hint-count-text">3 / 3</span>
           </button>
 
           <button id="btn-fast-input" class="fast-toggle" aria-label="Toggle Fast Input">
@@ -1195,6 +1200,7 @@
        * 1. CONSTANTS & PRECOMPUTED COMBOS[size][sum]
        * ========================================================= */
       const DEFAULT_SEED_ID = 482913;
+      const MAX_HINTS = 3;
       const STORAGE_KEY = "killer_sudoku_v4_state";
       const PASTEL_PALETTE = [
         "#ecc4d4", // Rose Pink
@@ -1284,6 +1290,11 @@
           winTitle: "Puzzle Solved!",
           gameOverTitle: "3 Mistakes Reached",
           gameOverDesc: (id) => `Puzzle ID: ${id}. What would you like to do?`,
+          gameOverHintDesc: (id, left) => `Puzzle ID: ${id}. You still have ${left} hint${left === 1 ? "" : "s"} left. Use a hint on your last mistake to continue?`,
+          useHintRescue: (left) => `Use Hint (${left} left)`,
+          hintUsed: (val, left) => `Hint: ${val} (${left} left)`,
+          noHintsLeft: "No hints left for this game",
+          hintLabel: "Hint",
           keepPlaying: "Keep Playing",
         },
         "zh-TW": {
@@ -1334,6 +1345,11 @@
           winTitle: "恭喜通關！",
           gameOverTitle: "錯誤已達 3 次",
           gameOverDesc: (id) => `關卡 ID: ${id}，請選擇下一步：`,
+          gameOverHintDesc: (id, left) => `關卡 ID: ${id}，你還有 ${left} 次提示機會。要使用提示修正上一格錯誤並繼續遊戲嗎？`,
+          useHintRescue: (left) => `使用提示（剩 ${left} 次）`,
+          hintUsed: (val, left) => `提示答案：${val}（剩 ${left} 次）`,
+          noHintsLeft: "本局提示次數已用完",
+          hintLabel: "提示",
           keepPlaying: "繼續遊玩",
         },
       };
@@ -2058,6 +2074,8 @@
         fastDigit: 1,
         notesMode: false,
         mistakes: 0,
+        hintsLeft: MAX_HINTS,
+        lastWrongIdx: null,
         score: 0,
         streakBonus: 0,
         elapsed: 0,
@@ -2103,6 +2121,8 @@
           state.undoStack = Array.isArray(raw.undoStack) ? raw.undoStack : [];
           state.selected = typeof raw.selected === "number" ? raw.selected : 0;
           state.mistakes = raw.mistakes || 0;
+          state.hintsLeft = typeof raw.hintsLeft === "number" ? Math.max(0, Math.min(MAX_HINTS, raw.hintsLeft)) : MAX_HINTS;
+          state.lastWrongIdx = typeof raw.lastWrongIdx === "number" ? raw.lastWrongIdx : null;
           state.score = raw.score || 0;
           state.streakBonus = raw.streakBonus || 0;
           state.elapsed = raw.elapsed || 0;
@@ -2128,6 +2148,8 @@
               undoStack: state.undoStack.slice(-50),
               selected: state.selected,
               mistakes: state.mistakes,
+              hintsLeft: state.hintsLeft,
+              lastWrongIdx: state.lastWrongIdx,
               score: state.score,
               streakBonus: state.streakBonus,
               elapsed: state.elapsed,
@@ -2374,6 +2396,13 @@
         document.getElementById("timer-display").textContent = formatTime(state.elapsed);
         document.getElementById("puzzle-id-text").textContent = `ID: ${state.puzzle ? state.puzzle.id : "------"}`;
 
+        const hBtn = document.getElementById("btn-hint");
+        const hTxt = document.getElementById("hint-count-text");
+        if (hBtn && hTxt) {
+          hTxt.textContent = `${state.hintsLeft} / ${MAX_HINTS}`;
+          hBtn.classList.toggle("empty", state.hintsLeft <= 0);
+        }
+
         document.getElementById("notes-on-badge").classList.toggle("show", state.notesMode);
         document.getElementById("btn-notes").classList.toggle("active", state.notesMode);
         document.getElementById("fast-switch").classList.toggle("on", state.fastMode);
@@ -2541,6 +2570,7 @@
         } else {
           state.streakBonus = 0;
           state.mistakes++;
+          state.lastWrongIdx = idx;
           Sound.error();
           const cellEl = document.getElementById("board-grid").children[idx];
           if (cellEl) {
@@ -2555,6 +2585,66 @@
           }
         }
         renderBoard();
+        saveStorage();
+      }
+
+      function useHint(preferredIdx = null, isRescue = false) {
+        if (!state.puzzle || state.finished) return;
+        if (!isRescue && (state.paused || state.failed)) return;
+        if (state.hintsLeft <= 0) {
+          showToast(t().noHintsLeft);
+          return;
+        }
+
+        const sol = state.puzzle.solution;
+        let idx = -1;
+
+        if (
+          typeof preferredIdx === "number" &&
+          preferredIdx >= 0 &&
+          preferredIdx < 81 &&
+          state.playerGrid[preferredIdx] !== sol[preferredIdx]
+        ) {
+          idx = preferredIdx;
+        } else if (
+          typeof state.lastWrongIdx === "number" &&
+          state.lastWrongIdx >= 0 &&
+          state.lastWrongIdx < 81 &&
+          state.playerGrid[state.lastWrongIdx] !== sol[state.lastWrongIdx]
+        ) {
+          idx = state.lastWrongIdx;
+        } else {
+          // Prefer any wrong cell currently on the board, otherwise first empty cell
+          idx = state.playerGrid.findIndex((v, i) => v !== 0 && v !== sol[i]);
+          if (idx === -1) {
+            idx = state.playerGrid.findIndex((v) => v === 0);
+          }
+        }
+
+        if (idx === -1) return;
+
+        const truth = sol[idx];
+        pushUndo();
+        state.hintsLeft--;
+        state.selected = idx;
+        state.playerGrid[idx] = truth;
+        state.notes[idx] = 0;
+        if (state.lastWrongIdx === idx) state.lastWrongIdx = null;
+        if (state.settings.autoRemoveNotes) clearPeerNotes(idx, truth);
+
+        if (isRescue) {
+          state.failed = false;
+          state.mistakes = Math.max(0, state.mistakes - 1);
+          closeModal();
+          startTimer();
+        }
+
+        Sound.place();
+        checkCompletions(idx);
+        checkWin();
+        renderBoard();
+        pulseCells([idx]);
+        showToast(t().hintUsed(truth, state.hintsLeft));
         saveStorage();
       }
 
@@ -2604,6 +2694,8 @@
         state.notes = new Array(81).fill(0);
         state.undoStack = [];
         state.mistakes = 0;
+        state.hintsLeft = MAX_HINTS;
+        state.lastWrongIdx = null;
         state.score = 0;
         state.streakBonus = 0;
         state.elapsed = 0;
@@ -2637,6 +2729,8 @@
           state.undoStack = [];
           state.selected = 0;
           state.mistakes = 0;
+          state.hintsLeft = MAX_HINTS;
+          state.lastWrongIdx = null;
           state.score = 0;
           state.streakBonus = 0;
           state.elapsed = 0;
@@ -2868,25 +2962,21 @@
         const L = t();
         state.stats.streak = 0;
         saveStorage();
+        const hasHint = state.hintsLeft > 0;
         openModal("gameover", `
           <div style="text-align:center;">
             <h2 class="modal-title" style="color:var(--digit-error);margin-bottom:6px;">${L.gameOverTitle}</h2>
-            <p style="font-size:13.5px;color:var(--text-muted);margin:0 0 16px;">${L.gameOverDesc(state.puzzle.id)}</p>
+            <p style="font-size:13.5px;color:var(--text-muted);margin:0 0 16px;">${hasHint ? L.gameOverHintDesc(state.puzzle.id, state.hintsLeft) : L.gameOverDesc(state.puzzle.id)}</p>
             <div style="display:flex;flex-direction:column;gap:8px;">
-              <button id="go-keep" class="btn-primary">${L.keepPlaying}</button>
-              <button id="go-restart" class="btn-secondary">${L.restartGame}</button>
+              ${hasHint ? `<button id="go-hint" class="btn-primary">${L.useHintRescue(state.hintsLeft)}</button>` : ""}
+              <button id="go-restart" class="${hasHint ? "btn-secondary" : "btn-primary"}">${L.restartGame}</button>
               <button id="go-new" class="btn-secondary">${L.newGame}</button>
             </div>
           </div>
         `);
-        document.getElementById("go-keep").onclick = () => {
-          state.failed = false;
-          state.settings.mistakeCheck = false;
-          closeModal();
-          renderBoard();
-          saveStorage();
-          startTimer();
-        };
+        if (hasHint) {
+          document.getElementById("go-hint").onclick = () => useHint(state.lastWrongIdx, true);
+        }
         document.getElementById("go-restart").onclick = restartCurrentPuzzle;
         document.getElementById("go-new").onclick = () => startNewGame();
       }
@@ -2915,6 +3005,7 @@
         });
         document.getElementById("btn-settings").onclick = showSettingsModal;
         document.getElementById("btn-puzzle-id").onclick = showCustomIdModal;
+        document.getElementById("btn-hint").onclick = () => useHint(state.selected, false);
         document.getElementById("btn-fast-input").onclick = () => {
           state.fastMode = !state.fastMode;
           Sound.tap();
